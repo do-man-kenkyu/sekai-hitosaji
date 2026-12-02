@@ -306,7 +306,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
   const renderUserTable = (list: User[]) => (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
+        <table className="w-full border-collapse whitespace-nowrap">
           <thead>
             <tr className="bg-gray-100 border-b">
               <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{t(language, 'nickname')}</th>
@@ -363,7 +363,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
     };
     return (
       <g transform={`translate(${x},${y})`}>
-        <text y={14} textAnchor="middle" fontSize={12} fill={group?.unset ? '#6b7280' : '#5c3d20'}>
+        <text y={14} textAnchor="middle" fontSize={band < 44 ? 9 : 12} fill={group?.unset ? '#6b7280' : '#5c3d20'}>
           {payload.value}
         </text>
         <g
@@ -439,12 +439,13 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
         </div>
 
         {/* Tabs */}
-        <div className="sticky top-[73px] bg-white border-b px-6 flex gap-1 z-10">
+        {/* スマホ幅ではタブ名が縦に折り返さないよう、1行のまま横スクロールさせる */}
+        <div className="sticky top-[73px] bg-white border-b px-2 sm:px-6 flex gap-1 z-10 overflow-x-auto">
           {tabs.map(tabItem => (
             <button
               key={tabItem.key}
               onClick={() => setTab(tabItem.key)}
-              className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 tab === tabItem.key
                   ? 'border-[#7c4a1e] text-[#7c4a1e]'
                   : 'border-transparent text-gray-400 hover:text-gray-600'
@@ -634,7 +635,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                   : 'View each condiment and its poster\'s user info (admins only).'}
               </p>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
+                <table className="w-full border-collapse whitespace-nowrap">
                   <thead>
                     <tr className="bg-gray-100 border-b">
                       <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{language === 'ja' ? '調味料' : 'Condiment'}</th>
@@ -1005,16 +1006,16 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
       {groupListView && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
           <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between gap-3 z-10">
+            <div className="sticky top-0 bg-white border-b px-4 sm:px-6 py-4 flex items-center justify-between gap-2 sm:gap-3 z-10">
               <button
                 type="button"
                 onClick={() => setGroupListView(null)}
-                className="flex items-center gap-1 text-sm text-[#7c4a1e] hover:text-[#3d1f00]"
+                className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-[#7c4a1e] hover:text-[#3d1f00]"
               >
                 <ChevronLeft size={18} />
                 {language === 'ja' ? '統計に戻る' : 'Back to stats'}
               </button>
-              <h2 className="flex-1 text-lg font-semibold text-[#3d1f00] flex items-center gap-2">
+              <h2 className="flex-1 min-w-0 whitespace-nowrap text-base sm:text-lg font-semibold text-[#3d1f00] flex items-center gap-1.5 sm:gap-2">
                 <UserIcon size={20} />
                 {groupListView.title}
                 <span className="text-sm font-normal text-gray-500">
