@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Search, User as UserIcon, Shield, MessageCircle, Home, Grid, TrendingUp, MapPin, Users, Sparkles, Trophy, Menu, X as XIcon, Star, ChevronLeft, Mail, ScrollText, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { Plus, Search, User as UserIcon, Shield, MessageCircle, Home, Grid, TrendingUp, MapPin, Users, Sparkles, Trophy, Menu, X as XIcon, Star, ChevronLeft, Mail, ScrollText, ShieldCheck, ShoppingBag, Utensils } from 'lucide-react';
 import { CondimentCard } from './components/CondimentCard';
 import { AddCondimentForm } from './components/AddCondimentForm';
 import { CondimentReviews } from './components/CondimentReviews';
@@ -71,6 +71,8 @@ export default function App() {
   // 産地・購入場所での絞り込み（カードや詳細画面のそれぞれの表示を押すと設定される）
   const [filterOrigin, setFilterOrigin] = useState<string | null>(null);
   const [filterPurchase, setFilterPurchase] = useState<string | null>(null);
+  // おすすめ料理での絞り込み（料理名を押すと、その料理に合う調味料の一覧になる）
+  const [filterDish, setFilterDish] = useState<string | null>(null);
   const [likedCondiments, setLikedCondiments] = useState<string[]>([]);
   const [bookmarkedCondiments, setBookmarkedCondiments] = useState<string[]>([]);
   // AIチャットの履歴。ChatPage ではなくここで持つことで、チャットを閉じても消えない。
@@ -748,15 +750,17 @@ export default function App() {
       setFilterCategory('すべて');
       setFilterOrigin(null);
       setFilterPurchase(null);
+      setFilterDish(null);
     }
   };
 
-  // 産地・購入場所の表示を押したときの絞り込み。
+  // 産地・購入場所・おすすめ料理の表示を押したときの絞り込み。
   // 絞り込みは一度にひとつだけにして、開いているモーダルは閉じ、一覧へ移動する。
-  const showCondimentsBy = (kind: 'origin' | 'purchase', value: string) => {
+  const showCondimentsBy = (kind: 'origin' | 'purchase' | 'dish', value: string) => {
     setFilterCategory('すべて');
     setFilterOrigin(kind === 'origin' ? value : null);
     setFilterPurchase(kind === 'purchase' ? value : null);
+    setFilterDish(kind === 'dish' ? value : null);
     setSearchTerm('');
     setCommittedSearch('');
     setSelectedCondiment(null);
@@ -769,6 +773,7 @@ export default function App() {
   const clearExtraFilters = () => {
     setFilterOrigin(null);
     setFilterPurchase(null);
+    setFilterDish(null);
   };
 
   // カタカナ → ひらがな
@@ -872,9 +877,12 @@ export default function App() {
     // 購入場所は投稿ごとの情報なので、ひとつでも一致する投稿があれば対象にする
     const matchesPurchase = (agg: AggregatedCondiment) =>
       !filterPurchase || agg.posts.some(p => p.purchaseLocation === filterPurchase);
+    // おすすめ料理も投稿ごとなので、どれかの投稿がその料理を挙げていれば対象にする
+    const matchesDish = (agg: AggregatedCondiment) =>
+      !filterDish || agg.posts.some(p => p.recommendedDishes.some(d => d.trim() === filterDish));
 
     const matchesFilters = (agg: AggregatedCondiment) =>
-      matchesCategory(agg) && matchesOrigin(agg) && matchesPurchase(agg);
+      matchesCategory(agg) && matchesOrigin(agg) && matchesPurchase(agg) && matchesDish(agg);
 
     if (keywords.length === 0) {
       return aggregatedCondiments.filter(matchesFilters);
@@ -886,7 +894,7 @@ export default function App() {
         return scoreCondiment(agg, keywords) > 0;
       })
       .sort((a, b) => scoreCondiment(b, keywords) - scoreCondiment(a, keywords));
-  }, [aggregatedCondiments, committedSearch, filterCategory, filterOrigin, filterPurchase]);
+  }, [aggregatedCondiments, committedSearch, filterCategory, filterOrigin, filterPurchase, filterDish]);
 
   return (
     <div className="min-h-screen bg-[#faf7f2]">
@@ -1226,7 +1234,7 @@ export default function App() {
         )}
 
         {activeTab === 'search' && (
-          (filterCategory === 'すべて' && !filterOrigin && !filterPurchase) ? (
+          (filterCategory === 'すべて' && !filterOrigin && !filterPurchase && !filterDish) ? (
             <CategoryGrid
               selectedCategory={filterCategory}
               onSelectCategory={setFilterCategory}
@@ -1241,6 +1249,8 @@ export default function App() {
                   <MapPin size={20} className="text-[#c17f3a]" />
                 ) : filterPurchase ? (
                   <ShoppingBag size={20} className="text-[#c17f3a]" />
+                ) : filterDish ? (
+                  <Utensils size={20} className="text-[#c17f3a]" />
                 ) : (
                   <CategoryIllustration category={filterCategory} className="w-full h-full" />
                 )}
@@ -1251,13 +1261,17 @@ export default function App() {
                     ? t(language, 'origin')
                     : filterPurchase
                       ? t(language, 'purchaseLocation')
-                      : t(language, 'browseByCategory')}
+                      : filterDish
+                        ? t(language, 'recommendedDishes')
+                        : t(language, 'browseByCategory')}
                 </p>
                 <p className="text-base font-bold text-[#3d1f00] truncate">
                   {filterOrigin
                     ? filterOrigin
                     : filterPurchase
                       ? t(language, PURCHASE_LOCATION_KEYS[filterPurchase])
+                      : filterDish
+                        ? filterDish
                       : CATEGORY_KEYS[filterCategory]
                         ? t(language, CATEGORY_KEYS[filterCategory])
                         : filterCategory}
@@ -1270,7 +1284,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => {
-                  if (filterOrigin || filterPurchase) {
+                  if (filterOrigin || filterPurchase || filterDish) {
                     clearExtraFilters();
                   } else {
                     setFilterCategory('すべて');
@@ -1278,7 +1292,7 @@ export default function App() {
                 }}
                 className="ml-auto flex-shrink-0 px-3 py-2 text-xs rounded-xl border border-[#c17f3a] text-[#7c4a1e] hover:bg-[#fdf5ea] transition-colors"
               >
-                {filterOrigin || filterPurchase
+                {filterOrigin || filterPurchase || filterDish
                   ? t(language, 'clearFilter')
                   : t(language, 'changeCategory')}
               </button>
@@ -1340,6 +1354,7 @@ export default function App() {
                 likedCondiments={likedCondiments}
                 bookmarkedCondiments={bookmarkedCondiments}
                 onFilterByOrigin={(origin) => showCondimentsBy('origin', origin)}
+                onFilterByDish={(dish) => showCondimentsBy('dish', dish)}
               />
             ))}
           </div>
@@ -1528,6 +1543,7 @@ export default function App() {
           currentUser={currentUser}
           onFilterByOrigin={(origin) => showCondimentsBy('origin', origin)}
           onFilterByPurchase={(loc) => showCondimentsBy('purchase', loc)}
+          onFilterByDish={(dish) => showCondimentsBy('dish', dish)}
         />
       )}
 
@@ -1553,6 +1569,7 @@ export default function App() {
           currentUser={currentUser}
           onFilterByOrigin={(origin) => showCondimentsBy('origin', origin)}
           onFilterByPurchase={(loc) => showCondimentsBy('purchase', loc)}
+          onFilterByDish={(dish) => showCondimentsBy('dish', dish)}
         />
       )}
 
