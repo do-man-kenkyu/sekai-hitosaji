@@ -5,6 +5,7 @@ import { PREFECTURES } from '../types';
 import { getTermsSections, getPrivacySections, CONTACT_EMAIL } from '../legalContent';
 import { Language, t } from '../i18n/translations';
 import { calculateAge } from '../utils/age';
+import { tasteBadgeLabel, prefectureLabel } from '../i18n/labels';
 
 // 登録できる最低年齢
 const MIN_AGE = 15;
@@ -78,8 +79,8 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
       onSuccess();
     } catch (err: any) {
       setError(err.message === 'Invalid login credentials'
-        ? 'メールアドレスまたはパスワードが正しくありません'
-        : (err?.message || err?.error_description || 'ログインに失敗しました'));
+        ? t(language, 'authErrCredentials')
+        : (err?.message || err?.error_description || t(language, 'authErrLogin')));
     } finally {
       setLoading(false);
     }
@@ -88,15 +89,15 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!nickname.trim()) { setError('ニックネームを入力してください'); return; }
-    if (!fullName.trim()) { setError('氏名を入力してください'); return; }
-    if (!birthdate) { setError('生年月日を入力してください'); return; }
+    if (!nickname.trim()) { setError(t(language, 'authErrNickname')); return; }
+    if (!fullName.trim()) { setError(t(language, 'authErrFullName')); return; }
+    if (!birthdate) { setError(t(language, 'authErrBirthdate')); return; }
     if (calculateAge(birthdate) < MIN_AGE) {
-      setError(`${MIN_AGE}歳未満の方はご登録いただけません`);
+      setError(t(language, 'authErrUnderAge', { age: MIN_AGE }));
       return;
     }
-    if (password.length < 6) { setError('パスワードは6文字以上で入力してください'); return; }
-    if (!agreedToTerms) { setError('利用規約に同意してください'); return; }
+    if (password.length < 6) { setError(t(language, 'authErrPassword')); return; }
+    if (!agreedToTerms) { setError(t(language, 'authErrAgree')); return; }
     setLoading(true);
     try {
       const { needsEmailConfirmation } = await signUp({
@@ -115,8 +116,8 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
       }
     } catch (err: any) {
       setError(err.message === 'User already registered'
-        ? 'このメールアドレスは既に登録されています'
-        : (err?.message || err?.error_description || '登録に失敗しました'));
+        ? t(language, 'authErrRegistered')
+        : (err?.message || err?.error_description || t(language, 'authErrSignUp')));
     } finally {
       setLoading(false);
     }
@@ -130,7 +131,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
       <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl">
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-bold">
-            {mode === 'login' ? 'ログイン' : 'ユーザー登録'}
+            {mode === 'login' ? t(language, 'authLogin') : t(language, 'authSignUpTitle')}
           </h2>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-100">
             <X size={20} />
@@ -143,19 +144,24 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
               <Mail size={28} className="text-green-500" />
             </div>
             <div>
-              <p className="text-lg font-bold text-[#3d1f00] mb-1">確認メールを送信しました</p>
+              <p className="text-lg font-bold text-[#3d1f00] mb-1">{t(language, 'authMailSentTitle')}</p>
               <p className="text-sm text-gray-600">
-                <span className="font-medium text-[#7c4a1e]">{email}</span> 宛にメールをお送りしました。
-                メール内のリンクをクリックすると登録が完了し、そのままログイン状態になります。
+                {/* 言語によってメールアドレスの位置が変わるので、{email} の前後で分けて差し込む */}
+                {t(language, 'authMailSentBody').split('{email}').map((part, i) => (
+                  <span key={i}>
+                    {i > 0 && <span className="font-medium text-[#7c4a1e]">{email}</span>}
+                    {part}
+                  </span>
+                ))}
               </p>
             </div>
             <p className="text-xs text-gray-400">
-              メールが届かない場合は、迷惑メールフォルダもご確認ください。
+              {t(language, 'authMailSpam')}
             </p>
             {resendState === 'sent' ? (
               <p className="w-full flex items-center justify-center gap-1.5 py-2.5 text-sm text-green-600 font-medium">
                 <Check size={16} />
-                確認メールを再送しました
+                {t(language, 'authResent')}
               </p>
             ) : (
               <button
@@ -166,14 +172,14 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                 {resendState === 'sending'
                   ? <Loader2 size={16} className="animate-spin" />
                   : <RefreshCw size={16} />}
-                確認メールを再送する
+                {t(language, 'authResend')}
               </button>
             )}
             <button
               onClick={onClose}
               className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors"
             >
-              閉じる
+              {t(language, 'close')}
             </button>
           </div>
         ) : (
@@ -183,13 +189,13 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
             className={`flex-1 py-3 text-sm font-medium border-b-2 transition-colors ${mode === 'login' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500'}`}
             onClick={() => { setMode('login'); setError(''); }}
           >
-            ログイン
+            {t(language, 'authLogin')}
           </button>
           <button
             className={`flex-1 py-3 text-sm font-medium border-b-2 transition-colors ${mode === 'signup' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500'}`}
             onClick={() => { setMode('signup'); setError(''); }}
           >
-            新規登録
+            {t(language, 'authSignUpTab')}
           </button>
         </div>
 
@@ -203,29 +209,29 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
           {mode === 'signup' && (
             <>
               <div>
-                <label className="block text-sm font-semibold mb-1">ニックネーム <span className="text-orange-500">*</span></label>
+                <label className="block text-sm font-semibold mb-1">{t(language, 'nickname')} <span className="text-orange-500">*</span></label>
                 <input
                   type="text" value={nickname} onChange={e => setNickname(e.target.value)}
-                  placeholder="例: 調味料マスター"
+                  placeholder={t(language, 'authNicknamePh')}
                   className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1">氏名 <span className="text-orange-500">*</span></label>
+                <label className="block text-sm font-semibold mb-1">{t(language, 'authFullName')} <span className="text-orange-500">*</span></label>
                 <input
                   type="text" value={fullName} onChange={e => setFullName(e.target.value)}
-                  placeholder="例: 山田 太郎"
+                  placeholder={t(language, 'authFullNamePh')}
                   className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
                   required
                 />
-                <p className="text-xs text-gray-400 mt-1">管理者のみが確認できます。登録後の変更はできません。</p>
+                <p className="text-xs text-gray-400 mt-1">{t(language, 'authFullNameNote')}</p>
               </div>
             </>
           )}
 
           <div>
-            <label className="block text-sm font-semibold mb-1">メールアドレス <span className="text-orange-500">*</span></label>
+            <label className="block text-sm font-semibold mb-1">{t(language, 'authEmail')} <span className="text-orange-500">*</span></label>
             <div className="relative">
               <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
@@ -238,12 +244,12 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold mb-1">パスワード <span className="text-orange-500">*</span></label>
+            <label className="block text-sm font-semibold mb-1">{t(language, 'authPassword')} <span className="text-orange-500">*</span></label>
             <div className="relative">
               <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
-                placeholder={mode === 'signup' ? '6文字以上' : 'パスワード'}
+                placeholder={mode === 'signup' ? t(language, 'authPasswordPh') : t(language, 'authPassword')}
                 className="w-full border rounded-lg pl-9 pr-10 py-2 text-sm focus:outline-none focus:border-orange-400"
                 required
               />
@@ -258,48 +264,54 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold mb-1">生年月日 <span className="text-orange-500">*</span></label>
+                  <label className="block text-sm font-semibold mb-1">{t(language, 'authBirthdate')} <span className="text-orange-500">*</span></label>
                   <input type="date" value={birthdate} onChange={e => setBirthdate(e.target.value)}
                     max={maxAllowedBirthdate()}
                     className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
                     required
                   />
                   <p className="text-xs text-gray-400 mt-1">
-                    {MIN_AGE}歳以上の方がご登録いただけます。年齢は自動計算され、登録後の変更はできません。
+                    {t(language, 'authBirthdateNote', { age: MIN_AGE })}
                   </p>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1">性別</label>
+                  <label className="block text-sm font-semibold mb-1">{t(language, 'gender')}</label>
                   <select value={gender} onChange={e => setGender(e.target.value)}
                     className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                    <option>回答しない</option>
-                    <option>男性</option>
-                    <option>女性</option>
-                    <option>その他</option>
+                    {/* 保存する値は日本語のまま、表示だけ言語に合わせる */}
+                    <option value="回答しない">{t(language, 'noAnswer')}</option>
+                    <option value="男性">{t(language, 'male')}</option>
+                    <option value="女性">{t(language, 'female')}</option>
+                    <option value="その他">{t(language, 'otherGender')}</option>
                   </select>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold mb-1">都道府県</label>
-                  <select value={prefecture} onChange={e => setPrefecture(e.target.value)}
-                    className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
-                    <option value="">選択</option>
-                    {PREFECTURES.map(p => <option key={p}>{p}</option>)}
-                  </select>
+              {/* 居住地（今住んでいる地域）。出身地と取り違えないよう見出しと説明を付ける */}
+              <fieldset>
+                <legend className="block text-sm font-semibold mb-0.5">{t(language, 'authResidence')}</legend>
+                <p className="text-xs text-gray-400 mb-2">{t(language, 'authResidenceNote')}</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">{t(language, 'prefecture')}</label>
+                    <select value={prefecture} onChange={e => setPrefecture(e.target.value)}
+                      className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                      <option value="">{t(language, 'authSelect')}</option>
+                      {PREFECTURES.map(p => <option key={p} value={p}>{prefectureLabel(language, p)}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">{t(language, 'city')}</label>
+                    <input type="text" value={city} onChange={e => setCity(e.target.value)}
+                      placeholder={t(language, 'authCityPh')}
+                      className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold mb-1">市区町村</label>
-                  <input type="text" value={city} onChange={e => setCity(e.target.value)}
-                    placeholder="例: 渋谷区"
-                    className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
-                  />
-                </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label className="block text-sm font-semibold mb-2">味覚バッジ（複数選択可）</label>
+                <label className="block text-sm font-semibold mb-2">{t(language, 'tasteBadges')}</label>
                 <div className="grid grid-cols-3 gap-2">
                   {TASTE_BADGES.map(badge => (
                     <button
@@ -311,14 +323,14 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                           : 'border-gray-200 text-gray-600 hover:border-orange-300'
                       }`}
                     >
-                      {badge}
+                      {tasteBadgeLabel(language, badge)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-1">{t(language, 'terms')}・{t(language, 'privacyPolicy')}</label>
+                <label className="block text-sm font-semibold mb-1">{t(language, 'terms')}{language === 'ja' ? '・' : ' & '}{t(language, 'privacyPolicy')}</label>
                 <div className="border rounded-lg p-3 max-h-40 overflow-y-auto space-y-3 bg-gray-50 text-xs text-gray-700 leading-relaxed">
                   <p className="font-bold text-gray-800 text-sm border-b pb-1">■ {t(language, 'terms')}</p>
                   {getTermsSections(language).map(({ title, body, list, contact }) => (
@@ -359,7 +371,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                     className="mt-0.5 w-4 h-4 accent-orange-500 flex-shrink-0"
                   />
                   <span className="text-sm text-gray-700">
-                    上記の利用規約およびプライバシーポリシーに同意します <span className="text-orange-500">*</span>
+                    {t(language, 'authAgree')} <span className="text-orange-500">*</span>
                   </span>
                 </label>
               </div>
@@ -371,7 +383,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
             className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
-            {mode === 'login' ? 'ログイン' : '登録する'}
+            {mode === 'login' ? t(language, 'authLogin') : t(language, 'authRegisterBtn')}
           </button>
         </form>
         </>

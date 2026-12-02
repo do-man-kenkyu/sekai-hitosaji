@@ -12,9 +12,10 @@ interface CondimentCardProps {
   bookmarkedCondiments: string[];
   // 産地を押したとき、同じ産地の調味料一覧へ移動する
   onFilterByOrigin?: (origin: string) => void;
+  onFilterByDish?: (dish: string) => void;
 }
 
-export function CondimentCard({ aggregated, onViewReviews, language, onToggleLike, onToggleBookmark, likedCondiments, bookmarkedCondiments, onFilterByOrigin }: CondimentCardProps) {
+export function CondimentCard({ aggregated, onViewReviews, language, onToggleLike, onToggleBookmark, likedCondiments, bookmarkedCondiments, onFilterByOrigin, onFilterByDish }: CondimentCardProps) {
   const latestPost = aggregated.posts[0];
   const isLiked = likedCondiments.includes(latestPost.id);
   const isBookmarked = bookmarkedCondiments.includes(latestPost.id);
@@ -78,15 +79,21 @@ export function CondimentCard({ aggregated, onViewReviews, language, onToggleLik
           </button>
         </div>
 
-        {/* Dishes */}
+        {/* Dishes
+            押すとその料理に合う調味料の一覧へ。カード本体のクリックと重ならないよう stopPropagation する。 */}
         {latestPost.recommendedDishes.length > 0 && (
           <div className="mb-2 p-2 bg-[#fdf5ea] rounded-lg border border-[#e8d5b0]">
             <p className="text-xs font-bold text-[#c17f3a] uppercase tracking-wide mb-1">{t(language, 'bestWith')}</p>
             <div className="flex flex-wrap gap-1">
               {latestPost.recommendedDishes.slice(0, 3).map((dish, index) => (
-                <span key={index} className="px-2 py-0.5 bg-white border border-[#e2d5c0] text-[#5c3311] text-xs rounded font-medium">
+                <button
+                  key={index}
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onFilterByDish?.(dish.trim()); }}
+                  className="px-2 py-0.5 bg-white border border-[#e2d5c0] text-[#5c3311] text-xs rounded font-medium hover:border-[#c17f3a] hover:bg-[#fdf5ea] transition-colors"
+                >
                   {dish}
-                </span>
+                </button>
               ))}
               {latestPost.recommendedDishes.length > 3 && (
                 <span className="px-1.5 py-0.5 text-[#a07850] text-[10px]">+{latestPost.recommendedDishes.length - 3}</span>

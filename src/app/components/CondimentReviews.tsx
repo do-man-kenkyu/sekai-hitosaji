@@ -13,9 +13,10 @@ interface CondimentReviewsProps {
   // 産地・購入場所を押したとき、同じ条件の調味料一覧へ移動する
   onFilterByOrigin?: (origin: string) => void;
   onFilterByPurchase?: (purchaseLocation: string) => void;
+  onFilterByDish?: (dish: string) => void;
 }
 
-export function CondimentReviews({ aggregated, onClose, onViewUser, language, currentUser, onFilterByOrigin, onFilterByPurchase }: CondimentReviewsProps) {
+export function CondimentReviews({ aggregated, onClose, onViewUser, language, currentUser, onFilterByOrigin, onFilterByPurchase, onFilterByDish }: CondimentReviewsProps) {
   const locale = language === 'ja' ? 'ja-JP' : 'en-US';
 
   return (
@@ -178,9 +179,15 @@ export function CondimentReviews({ aggregated, onClose, onViewUser, language, cu
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {post.recommendedDishes.map((dish, i) => (
-                            <span key={i} className="px-2.5 py-1 bg-white border border-[#e2d5c0] text-[#5c3311] text-xs rounded-lg font-medium">
+                            // 押すとその料理に合う調味料の一覧へ移動する
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() => onFilterByDish?.(dish.trim())}
+                              className="px-2.5 py-1 bg-white border border-[#e2d5c0] text-[#5c3311] text-xs rounded-lg font-medium hover:border-[#c17f3a] hover:bg-[#fdf5ea] transition-colors"
+                            >
                               {dish}
-                            </span>
+                            </button>
                           ))}
                         </div>
                       </div>

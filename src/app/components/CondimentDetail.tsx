@@ -18,9 +18,10 @@ interface CondimentDetailProps {
   // 産地・購入場所を押したとき、同じ条件の調味料一覧へ移動する
   onFilterByOrigin?: (origin: string) => void;
   onFilterByPurchase?: (purchaseLocation: string) => void;
+  onFilterByDish?: (dish: string) => void;
 }
 
-export function CondimentDetail({ condiment, onClose, language, onToggleLike, onToggleBookmark, isLiked, isBookmarked, currentUser, onFilterByOrigin, onFilterByPurchase }: CondimentDetailProps) {
+export function CondimentDetail({ condiment, onClose, language, onToggleLike, onToggleBookmark, isLiked, isBookmarked, currentUser, onFilterByOrigin, onFilterByPurchase, onFilterByDish }: CondimentDetailProps) {
   const [showTranslate, setShowTranslate] = useState(false);
   const [translateContent, setTranslateContent] = useState({ title: '', text: '' });
   const [selectedImage, setSelectedImage] = useState(condiment.imageUrl);
@@ -157,9 +158,16 @@ export function CondimentDetail({ condiment, onClose, language, onToggleLike, on
               </div>
               <div className="px-4 py-3 flex flex-wrap gap-2">
                 {condiment.recommendedDishes.map((dish, i) => (
-                  <span key={i} className="px-3 py-1.5 bg-white/10 text-[#e8d5b0] text-sm rounded-lg border border-white/10 font-medium">
+                  // 押すとその料理に合う調味料の一覧へ移動する
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => onFilterByDish?.(dish.trim())}
+                    className="flex items-center gap-1 px-3 py-1.5 bg-white/10 text-[#e8d5b0] text-sm rounded-lg border border-white/10 font-medium hover:bg-white/20 hover:border-[#c17f3a] transition-colors"
+                  >
                     {dish}
-                  </span>
+                    <ChevronRight size={13} className="text-[#c17f3a]" />
+                  </button>
                 ))}
               </div>
             </div>
