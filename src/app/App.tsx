@@ -25,6 +25,7 @@ import { loadChatHistory, saveChatHistory, clearChatHistory } from './chatHistor
 import { useIdleLogout, markActivity, clearActivity } from './idleLogout';
 import { CategoryIllustration } from './components/CategoryIllustration';
 import { withBase } from './assetPath';
+import { TranslatedFields, translationKey, translateCondiment, condimentNeedsTranslation, loadTranslationCache, saveTranslationCache } from './condimentTranslation';
 import { Condiment, User, AggregatedCondiment, ChatMessage } from './types';
 import { aggregateCondiments } from './utils/aggregateCondiments';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from './i18n/translations';
@@ -58,7 +59,10 @@ export default function App() {
   const [showLegal, setShowLegal] = useState<'terms' | 'privacy' | null>(null);
   const [activeTab, setActiveTab] = useState<'home' | 'search' | 'trends' | 'ranking'>('home');
   const [showNavMenu, setShowNavMenu] = useState(false);
-  const [condiments, setCondiments] = useState<Condiment[]>([]);
+  // rawCondiments は DB から読んだままの日本語データ（保存・編集はこちらを使う）。
+  // 画面表示用の condiments は、選択中の言語の翻訳を上に重ねたもの（下の useMemo）。
+  const [rawCondiments, setCondiments] = useState<Condiment[]>([]);
+  const [condimentTranslations, setCondimentTranslations] = useState<Record<string, TranslatedFields>>(loadTranslationCache);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingCondiment, setEditingCondiment] = useState<Condiment | null>(null);
   const [shareModalName, setShareModalName] = useState<string | null>(null);
@@ -92,129 +96,66 @@ export default function App() {
     saveChatHistory(chatMessages);
   }, [chatMessages]);
 
-  const translateText = async (text: string, targetLang: string): Promise<string> => {
-    try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
-      const response = await fetch(url);
-      const data = await response.json();
+  // 翻訳に失敗した投稿を、少し時間をおいて訳し直すためのカウンター
+  const [translationRetry, setTranslationRetry] = useState(0);
 
-      if (data && data[0] && data[0][0] && data[0][0][0]) {
-        return data[0].map((item: any) => item[0]).join('');
-      }
-    } catch (error) {
-      console.error('Translation failed for text:', text, error);
-    }
-    return text;
-  };
+  // ブラウザのタブに出るサイト名も、表示中の言語に合わせる
+  useEffect(() => {
+    document.title = language === 'ja' ? '世界のひとさじ' : 'A Spoonful of the World';
+    document.documentElement.lang = language;
+  }, [language]);
 
-  const handleLanguageChange = async (lang: Language) => {
+  const handleLanguageChange = (lang: Language) => {
+    setTranslationRetry(0);
     setLanguage(lang);
     localStorage.setItem('language', lang);
-
-    // Translate sample data when switching to English
-    if (lang === 'en') {
-      try {
-        // Save original Japanese data before translating
-        const originalDataKey = 'originalCondimentsJa';
-        if (!localStorage.getItem(originalDataKey)) {
-          localStorage.setItem(originalDataKey, JSON.stringify(condiments));
-        }
-
-        // 以前のキャッシュには翻訳済みの category / purchaseLocation が入っており、
-        // そのまま使うとカテゴリの絞り込みが0件になる。キー名を変えて作り直す。
-        const translationCacheKey = 'condimentsTranslationCache_v2';
-        const cachedTranslations = localStorage.getItem(translationCacheKey);
-        let translationCache: Record<string, any> = {};
-
-        if (cachedTranslations) {
-          translationCache = JSON.parse(cachedTranslations);
-        }
-
-        const translatedCondiments = await Promise.all(
-          condiments.map(async (condiment) => {
-            // Check if translation is already cached
-            if (translationCache[condiment.id]) {
-              return {
-                ...condiment,
-                ...translationCache[condiment.id]
-              };
-            }
-
-            // Translate all fields using Google Translate API
-            //
-            // category と purchaseLocation は翻訳しない。これらは
-            // CATEGORY_KEYS / PURCHASE_LOCATION_KEYS の「キー」として使われており、
-            // 日本語のままでないと表示用の訳語を引けず、カテゴリの絞り込みにも
-            // 一致しなくなる（英語にするとカテゴリを押しても0件になっていた）。
-            // 画面に出すときは t(language, CATEGORY_KEYS[...]) で訳される。
-            try {
-              const translationsToFetch = [
-                translateText(condiment.name, 'en'),
-                translateText(condiment.description, 'en'),
-                translateText(condiment.origin, 'en'),
-                translateText(condiment.postedBy.nickname, 'en'),
-                ...condiment.postedBy.tasteBadges.map(badge => translateText(badge, 'en')),
-                ...condiment.recommendedDishes.map(dish => translateText(dish, 'en'))
-              ];
-
-              const results = await Promise.all(translationsToFetch);
-
-              const translatedName = results[0];
-              const translatedDescription = results[1];
-              const translatedOrigin = results[2];
-              const translatedNickname = results[3];
-              const translatedBadges = results.slice(4, 4 + condiment.postedBy.tasteBadges.length);
-              const translatedDishes = results.slice(4 + condiment.postedBy.tasteBadges.length);
-
-              const translatedFields = {
-                name: translatedName,
-                description: translatedDescription,
-                origin: translatedOrigin,
-                recommendedDishes: translatedDishes,
-                postedBy: {
-                  ...condiment.postedBy,
-                  nickname: translatedNickname,
-                  tasteBadges: translatedBadges
-                }
-              };
-
-              // Save to cache
-              translationCache[condiment.id] = translatedFields;
-
-              return {
-                ...condiment,
-                ...translatedFields
-              };
-            } catch (error) {
-              console.error('Translation failed for condiment:', condiment.id, error);
-            }
-
-            return condiment;
-          })
-        );
-
-        // Save translation cache
-        localStorage.setItem(translationCacheKey, JSON.stringify(translationCache));
-
-        // Update condiments state with translated data
-        setCondiments(translatedCondiments);
-      } catch (error) {
-        console.error('Translation process failed:', error);
-      }
-    } else {
-      // Restore original Japanese data
-      const originalDataKey = 'originalCondimentsJa';
-      const stored = localStorage.getItem(originalDataKey);
-      if (stored) {
-        try {
-          const originalCondiments = JSON.parse(stored);
-          setCondiments(originalCondiments);
-        } catch (error) {
-          console.error('Failed to restore original condiments:', error);
-        }
-      }
-    }
   };
+
+  // 選択中の言語と違う言語で書かれた投稿を翻訳する（日本語表示なら英語の投稿を日本語に、など）。
+  // まだ訳していない投稿だけが対象。
+  // 言語の切り替え時だけでなく、ページを開き直したとき（保存済みの言語が英語）や
+  // 新しい投稿・編集が入ったときにも動く。
+  useEffect(() => {
+    if (rawCondiments.length === 0) return;
+    let cancelled = false;
+
+    const targets = rawCondiments.filter(
+      c => condimentNeedsTranslation(c, language)
+        && condimentTranslations[translationKey(c, language)] === undefined
+    );
+    if (targets.length === 0) return;
+
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    (async () => {
+      let failed = 0;
+      // 1 件ずつ終わり次第、画面に反映する（全部終わるまで待たない）
+      await Promise.all(targets.map(async c => {
+        const fields = await translateCondiment(c, language);
+        if (!fields) failed++;
+        if (cancelled || !fields) return;
+        setCondimentTranslations(prev => {
+          const next = { ...prev, [translationKey(c, language)]: fields };
+          saveTranslationCache(next);
+          return next;
+        });
+      }));
+      // 失敗が残っていたら 5 秒後にもう一度（最大 3 回まで）
+      if (!cancelled && failed > 0 && translationRetry < 3) {
+        retryTimer = setTimeout(() => setTranslationRetry(n => n + 1), 5000);
+      }
+    })();
+
+    return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); };
+    // condimentTranslations は意図的に依存に入れない（訳すたびに再実行されるため）
+  }, [language, rawCondiments, translationRetry]);
+
+  // 画面表示用のデータ。訳が無いもの（翻訳中・失敗）は日本語のまま表示する。
+  const condiments = useMemo(() => {
+    return rawCondiments.map(c => {
+      const tr = condimentTranslations[translationKey(c, language)];
+      return tr ? { ...c, ...tr } : c;
+    });
+  }, [rawCondiments, condimentTranslations, language]);
 
   useEffect(() => {
     const storedLang = localStorage.getItem('language') as Language;
@@ -915,7 +856,8 @@ export default function App() {
       <header className="bg-[#faf7f2] border-b border-[#e2d5c0] sticky top-0 z-30">
         <div className="px-4 py-3 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl sm:text-4xl font-bold text-[#3d1f00] tracking-wide">{t(language, 'siteTitle')}</h1>
+            {/* 英語名は長いので、スマホでは少し小さくして1行に収める */}
+            <h1 className={`${language === 'ja' ? 'text-2xl' : 'text-lg'} sm:text-4xl font-bold text-[#3d1f00] tracking-wide`}>{t(language, 'siteTitle')}</h1>
             <p className="text-[10px] text-[#a07850] tracking-widest hidden sm:block">Spices from the World</p>
           </div>
           <div className="flex items-center gap-2">
@@ -1618,7 +1560,7 @@ export default function App() {
           onToggleLike={handleToggleLike}
           onToggleBookmark={handleToggleBookmark}
           onDeletePost={handleDeletePost}
-          onEditPost={(post) => { setEditingCondiment(post); setShowMyPage(false); setShowAddForm(true); }}
+          onEditPost={(post) => { setEditingCondiment(rawCondiments.find(c => c.id === post.id) ?? post); setShowMyPage(false); setShowAddForm(true); }}
           onUpdateUser={handleUpdateUser}
           likedCondiments={likedCondiments}
           bookmarkedCondiments={bookmarkedCondiments}
