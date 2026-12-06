@@ -5,17 +5,24 @@
 //   ほかの人がすでに訳した文は Google に頼まず、そこから読む
 //   （大人数が同じ回線から一斉に開いても Google に断られないように）。
 //   テーブルが無い・読めないときは、従来どおり各自で Google に頼む。
+// - Google は短時間に続けて頼むとすぐ断ってくる。断られたらしばらく Google を休み、
+//   その間は Gemini（AIチャットと同じ鍵）でまとめて訳す。
 // - 同じ文を何度も投げないよう、ページを開いている間はモジュール内にキャッシュする。
 // - 一度に大量のリクエストを投げると Google 側に断られる（429）ため、同時実行数を絞る。
 // - 失敗した結果はキャッシュしない（次回また翻訳を試みられるように）。
 
 import { supabase } from '../lib/supabase';
+import { geminiTranslate } from '../lib/geminiTranslate';
 
 const cache = new Map<string, string>();
 const inflight = new Map<string, Promise<string | null>>();
 
-// 同時に投げるリクエストの上限
-const MAX_CONCURRENT = 4;
+// 同時に投げるリクエストの上限（多いと Google に断られやすい）
+const MAX_CONCURRENT = 2;
+
+// Google に断られたら、この時刻まで Google には頼まず Gemini に回す
+let googleCooldownUntil = 0;
+const GOOGLE_COOLDOWN_MS = 2 * 60 * 1000;
 let running = 0;
 const queue: (() => void)[] = [];
 
@@ -132,7 +139,15 @@ async function translateShared(text: string, targetLang: string, sourceLang: str
     const shared = await lookupShared(id);
     if (shared !== null) return shared;
   }
-  const result = await withLimit(() => fetchTranslation(text, targetLang, sourceLang));
+  let result: string | null = null;
+  if (Date.now() >= googleCooldownUntil) {
+    result = await withLimit(() =>
+      Date.now() >= googleCooldownUntil ? fetchTranslation(text, targetLang, sourceLang) : Promise.resolve(null)
+    );
+    if (result === null) googleCooldownUntil = Date.now() + GOOGLE_COOLDOWN_MS;
+  }
+  // Google に断られた・休み中なら Gemini で訳す（鍵が無ければ null のまま）
+  if (result === null) result = await geminiTranslate(text, targetLang);
   if (result !== null && id) saveShared(id, sourceLang, targetLang, text, result);
   return result;
 }

@@ -63,6 +63,8 @@ export default function App() {
   // 画面表示用の condiments は、選択中の言語の翻訳を上に重ねたもの（下の useMemo）。
   const [rawCondiments, setCondiments] = useState<Condiment[]>([]);
   const [condimentTranslations, setCondimentTranslations] = useState<Record<string, TranslatedFields>>(loadTranslationCache);
+  // 一部の項目だけ訳せた投稿（表示はするが、端末には保存せず、あとで訳し直す）
+  const [partialTranslations, setPartialTranslations] = useState<Record<string, TranslatedFields>>({});
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingCondiment, setEditingCondiment] = useState<Condiment | null>(null);
   const [shareModalName, setShareModalName] = useState<string | null>(null);
@@ -130,18 +132,25 @@ export default function App() {
       let failed = 0;
       // 1 件ずつ終わり次第、画面に反映する（全部終わるまで待たない）
       await Promise.all(targets.map(async c => {
-        const fields = await translateCondiment(c, language);
-        if (!fields) failed++;
-        if (cancelled || !fields) return;
-        setCondimentTranslations(prev => {
-          const next = { ...prev, [translationKey(c, language)]: fields };
-          saveTranslationCache(next);
-          return next;
-        });
+        const { fields, complete } = await translateCondiment(c, language);
+        if (!complete) failed++;
+        if (cancelled) return;
+        const key = translationKey(c, language);
+        if (complete) {
+          setCondimentTranslations(prev => {
+            const next = { ...prev, [key]: fields };
+            saveTranslationCache(next);
+            return next;
+          });
+        } else {
+          // 訳せた項目だけでも先に表示する
+          setPartialTranslations(prev => ({ ...prev, [key]: fields }));
+        }
       }));
-      // 失敗が残っていたら 5 秒後にもう一度（最大 3 回まで）
-      if (!cancelled && failed > 0 && translationRetry < 3) {
-        retryTimer = setTimeout(() => setTranslationRetry(n => n + 1), 5000);
+      // 訳せなかった項目が残っていたら、間隔を広げながら訳し直す（10秒, 20秒, 40秒… 最大2分）
+      if (!cancelled && failed > 0) {
+        const delay = Math.min(10000 * 2 ** translationRetry, 120000);
+        retryTimer = setTimeout(() => setTranslationRetry(n => n + 1), delay);
       }
     })();
 
@@ -152,10 +161,11 @@ export default function App() {
   // 画面表示用のデータ。訳が無いもの（翻訳中・失敗）は日本語のまま表示する。
   const condiments = useMemo(() => {
     return rawCondiments.map(c => {
-      const tr = condimentTranslations[translationKey(c, language)];
+      const key = translationKey(c, language);
+      const tr = condimentTranslations[key] ?? partialTranslations[key];
       return tr ? { ...c, ...tr } : c;
     });
-  }, [rawCondiments, condimentTranslations, language]);
+  }, [rawCondiments, condimentTranslations, partialTranslations, language]);
 
   useEffect(() => {
     const storedLang = localStorage.getItem('language') as Language;
