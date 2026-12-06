@@ -318,7 +318,7 @@ export const translations = {
   },
   en: {
     // Header
-    siteTitle: '🧂 World of Spoonful',
+    siteTitle: '🧂 A Spoonful of the World',
     admin: 'Admin',
     userRegistration: 'Sign Up',
     addCondiment: 'Add Condiment',
@@ -1779,7 +1779,8 @@ export const translations = {
 };
 
 export function t(lang: Language, key: keyof typeof translations.ja, params?: Record<string, string | number>): string {
-  let text = (translations[lang] as typeof translations.ja)[key] || translations.ja[key];
+  // 空文字（英語の countUnit など）は「訳が無い」ではないので ?? を使う
+  let text = (translations[lang] as typeof translations.ja)[key] ?? translations.ja[key];
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {

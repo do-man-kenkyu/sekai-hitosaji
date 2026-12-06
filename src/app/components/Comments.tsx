@@ -3,7 +3,7 @@ import { MessageCircle, CornerDownRight, Trash2, Loader2, Send, Languages } from
 import { supabase } from '../../lib/supabase';
 import type { User } from '../types';
 import { Language, t } from '../i18n/translations';
-import { translateText } from '../translate';
+import { translateText, needsTranslation } from '../translate';
 
 interface CommentRow {
   id: string;
@@ -68,15 +68,16 @@ export function Comments({ condimentId, currentUser, language }: Props) {
   // 日本語以外を選んでいるときは、コメント本文も自動で翻訳する。
   // 調味料の説明文が自動翻訳されるのと揃えるため。
   useEffect(() => {
-    if (isJa) { setTranslated({}); return; }
-
     let cancelled = false;
-    const targets = flatten(comments).filter(c => translated[c.id] === undefined);
+    // 表示中の言語と違う言語で書かれたコメントだけ訳す（日本語表示なら英語のコメントを日本語に）
+    const targets = flatten(comments).filter(
+      c => translated[`${language}:${c.id}`] === undefined && needsTranslation(c.content, language)
+    );
     if (targets.length === 0) return;
 
     (async () => {
       const results = await Promise.all(
-        targets.map(async c => [c.id, await translateText(c.content, language)] as const)
+        targets.map(async c => [`${language}:${c.id}`, await translateText(c.content, language)] as const)
       );
       if (cancelled) return;
       setTranslated(prev => {
@@ -88,7 +89,7 @@ export function Comments({ condimentId, currentUser, language }: Props) {
 
     return () => { cancelled = true; };
     // translated は意図的に依存に入れない（翻訳するたびに再実行されてしまうため）
-  }, [comments, language, isJa]);
+  }, [comments, language]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,8 +119,9 @@ export function Comments({ condimentId, currentUser, language }: Props) {
     new Date(iso).toLocaleDateString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   const CommentItem = ({ comment, depth = 0 }: { comment: CommentRow; depth?: number }) => {
-    const translation = translated[comment.id];
-    const isTranslatable = !isJa && translation !== undefined && translation !== comment.content;
+    // 言語ごとに訳を持つ（日本語→英語に切り替えたとき古い訳を使わないように）
+    const translation = translated[`${language}:${comment.id}`];
+    const isTranslatable = translation !== undefined && translation !== comment.content;
     const viewingOriginal = showOriginal[comment.id] ?? false;
     const body = isTranslatable && !viewingOriginal ? translation : comment.content;
     const unknown = t(language, 'commentUnknownUser');

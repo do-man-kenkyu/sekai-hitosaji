@@ -1,0 +1,76 @@
+// 調味料データ（名前・説明・産地・味バッジ・おすすめ料理）の翻訳と、そのキャッシュ。
+//
+// category と purchaseLocation は翻訳しない。CATEGORY_KEYS / PURCHASE_LOCATION_KEYS の
+// 「キー」として使われており、日本語のままでないと絞り込みが 0 件になるため。
+// ニックネームも翻訳しない（人名・ハンドル名が別の言葉に化けるため）。
+
+import { Condiment } from './types';
+import { tryTranslate, needsTranslation } from './translate';
+
+export type TranslatedFields = Pick<Condiment, 'name' | 'description' | 'origin' | 'recommendedDishes'> & {
+  postedBy: Condiment['postedBy'];
+};
+
+// v4: 元の言語を自動判定するようにしたため作り直す
+// （v2 には翻訳失敗の結果が混ざっている、v3 は「元は日本語」前提だった）
+const CACHE_KEY = 'condimentsTranslationCache_v4';
+
+// 内容が変わったら（編集されたら）別のキーになるようにする
+function hash(s: string): string {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+export function translationKey(c: Condiment, lang: string): string {
+  const content = [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes].join('\u0001');
+  return `${lang}:${c.id}:${hash(content)}`;
+}
+
+function condimentTexts(c: Condiment): string[] {
+  return [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes];
+}
+
+/** この投稿に、lang で表示するために訳す必要のある項目があるか */
+export function condimentNeedsTranslation(c: Condiment, lang: string): boolean {
+  return condimentTexts(c).some(text => needsTranslation(text, lang));
+}
+
+/** 全項目が訳せたときだけ結果を返す。1 つでも失敗したら null（キャッシュしない）。 */
+export async function translateCondiment(c: Condiment, lang: string): Promise<TranslatedFields | null> {
+  const texts = [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes];
+  const results = await Promise.all(texts.map(text => tryTranslate(text, lang)));
+  if (results.some(r => r === null)) return null;
+  const r = results as string[];
+  const nBadges = c.postedBy.tasteBadges.length;
+  return {
+    name: r[0],
+    description: r[1],
+    origin: r[2],
+    recommendedDishes: r.slice(3 + nBadges),
+    postedBy: {
+      ...c.postedBy,
+      tasteBadges: r.slice(3, 3 + nBadges) as Condiment['postedBy']['tasteBadges'],
+    },
+  };
+}
+
+export function loadTranslationCache(): Record<string, TranslatedFields> {
+  try {
+    // 古い形式のキャッシュは消しておく
+    localStorage.removeItem('condimentsTranslationCache_v2');
+    localStorage.removeItem('condimentsTranslationCache_v3');
+    localStorage.removeItem('originalCondimentsJa');
+    return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function saveTranslationCache(cache: Record<string, TranslatedFields>) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // 容量オーバーなどは無視（キャッシュが無くても動く）
+  }
+}
