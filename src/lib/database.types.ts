@@ -149,6 +149,25 @@ export interface Database {
         };
         Update: { read?: boolean };
       };
+      translations: {
+        Row: {
+          id: string;
+          source_lang: string;
+          target_lang: string;
+          source_text: string;
+          translated_text: string;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          source_lang: string;
+          target_lang: string;
+          source_text: string;
+          translated_text: string;
+          created_at?: string;
+        };
+        Update: Record<string, never>;
+      };
       inquiries: {
         Row: {
           id: string;
