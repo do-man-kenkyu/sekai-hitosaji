@@ -28,7 +28,8 @@ export function translationKey(c: Condiment, lang: string): string {
 }
 
 function condimentTexts(c: Condiment): string[] {
-  return [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes];
+  // 空欄（null）の項目があっても落ちないよう、文字列にそろえる
+  return [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes].map(x => x ?? '');
 }
 
 /** この投稿に、lang で表示するために訳す必要のある項目があるか */
@@ -36,21 +37,27 @@ export function condimentNeedsTranslation(c: Condiment, lang: string): boolean {
   return condimentTexts(c).some(text => needsTranslation(text, lang));
 }
 
-/** 全項目が訳せたときだけ結果を返す。1 つでも失敗したら null（キャッシュしない）。 */
-export async function translateCondiment(c: Condiment, lang: string): Promise<TranslatedFields | null> {
-  const texts = [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes];
+/**
+ * 訳せた項目だけ訳文にし、訳せなかった項目は原文のままにした結果を返す。
+ * complete が true のときだけ全項目が訳せている（端末に保存するのはこのときだけ）。
+ */
+export async function translateCondiment(c: Condiment, lang: string): Promise<{ fields: TranslatedFields; complete: boolean }> {
+  const texts = condimentTexts(c);
   const results = await Promise.all(texts.map(text => tryTranslate(text, lang)));
-  if (results.some(r => r === null)) return null;
-  const r = results as string[];
+  const complete = results.every(r => r !== null);
+  const r = results.map((x, i) => x ?? texts[i]);
   const nBadges = c.postedBy.tasteBadges.length;
   return {
-    name: r[0],
-    description: r[1],
-    origin: r[2],
-    recommendedDishes: r.slice(3 + nBadges),
-    postedBy: {
-      ...c.postedBy,
-      tasteBadges: r.slice(3, 3 + nBadges) as Condiment['postedBy']['tasteBadges'],
+    complete,
+    fields: {
+      name: r[0],
+      description: r[1],
+      origin: r[2],
+      recommendedDishes: r.slice(3 + nBadges),
+      postedBy: {
+        ...c.postedBy,
+        tasteBadges: r.slice(3, 3 + nBadges) as Condiment['postedBy']['tasteBadges'],
+      },
     },
   };
 }
