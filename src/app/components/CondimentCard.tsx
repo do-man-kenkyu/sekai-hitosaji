@@ -71,10 +71,14 @@ export function CondimentCard({ aggregated, onViewReviews, language, onToggleLik
           <span className="text-[10px] text-[#a07850]">({aggregated.postCount}{t(language, 'countUnit')})</span>
         </div>
 
-        {/* 複数の投稿をまとめているカードだと分かるように */}
+        {/* 同じ調味料の投稿が複数あるカードだと分かるように。
+            評価・味覚グラフ・おすすめ料理は、同じ調味料のすべての投稿から出している
+            （同じ人が複数回投稿した分も含むので「◯人」ではなく「◯件」と書く） */}
         {aggregated.postCount > 1 && (
           <p className="inline-block mb-1.5 px-1.5 py-0.5 rounded bg-[#7c4a1e] text-white text-[10px] font-bold">
-            {language === 'ja' ? `${aggregated.postCount}人の投稿の平均` : `Average of ${aggregated.postCount} posts`}
+            {language === 'ja'
+              ? `この調味料の全${aggregated.postCount}件の投稿の平均`
+              : `Average of all ${aggregated.postCount} posts`}
           </p>
         )}
 
