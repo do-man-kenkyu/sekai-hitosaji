@@ -59,11 +59,12 @@ function readStoredLanguage(): Language | null {
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => readStoredLanguage() ?? 'ja');
-  // サイトを開くたびに、まず使う言語を選んでもらう（選ぶまで閉じられない）。
-  // 同じタブの中で再読み込みしたときは、もう選んでいるので出さない。
+  // その端末で初めて開いたときだけ、使う言語を選んでもらう（選ぶまで閉じられない）。
+  // 選んだ言語は端末に保存し、次からはその言語で開く。変えたいときは右上の LANGUAGE ボタンから。
+  // （以前の版で保存された language だけが残っている端末にも一度は出すため、別の印 languageConfirmed を見る）
   const [languageChooser, setLanguageChooser] = useState<'first' | 'change' | null>(() => {
     try {
-      return sessionStorage.getItem('languageChosen') ? null : 'first';
+      return localStorage.getItem('languageConfirmed') ? null : 'first';
     } catch {
       return 'first';
     }
@@ -142,7 +143,7 @@ export default function App() {
     setLanguage(lang);
     setLanguageChooser(null);
     try {
-      sessionStorage.setItem('languageChosen', '1');
+      localStorage.setItem('languageConfirmed', '1');
       localStorage.setItem('language', lang);
     } catch {
       // 保存できない環境（プライベートモードなど）でも、表示の切り替えはできる
@@ -616,7 +617,20 @@ export default function App() {
       .then(data => { if (data.length > 0) setCondiments(data); else loadFallback(); })
       .catch(err => { console.error('調味料の取得に失敗、サンプルデータを表示します', err); loadFallback(); });
 
-    return () => subscription.unsubscribe();
+    // ほかの人の新しい投稿も出るように、画面に戻ってきたときと 2 分ごとに読み込み直す
+    // （失敗したときは今の表示のまま）
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      fetchCondiments().then(data => { if (data.length > 0) setCondiments(data); }).catch(() => {});
+    };
+    const timer = setInterval(refresh, 2 * 60 * 1000);
+    document.addEventListener('visibilitychange', refresh);
+
+    return () => {
+      subscription.unsubscribe();
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
 
   const handleUserRegistration = (user: User) => {
@@ -809,18 +823,6 @@ export default function App() {
   const aggregatedCondiments = useMemo(() => {
     return aggregateCondiments(condiments);
   }, [condiments]);
-
-  // パーソナライズ: いいね・ブックマーク済みカテゴリのスコアを計算
-  const preferredCategories = useMemo(() => {
-    const scores: Record<string, number> = {};
-    const likedSet = new Set(likedCondiments);
-    const bookmarkedSet = new Set(bookmarkedCondiments);
-    condiments.forEach(c => {
-      if (likedSet.has(c.id)) scores[c.category] = (scores[c.category] ?? 0) + 2;
-      if (bookmarkedSet.has(c.id)) scores[c.category] = (scores[c.category] ?? 0) + 1;
-    });
-    return scores;
-  }, [condiments, likedCondiments, bookmarkedCondiments]);
 
   const scoreCondiment = (agg: AggregatedCondiment, keywords: string[]): number => {
     if (keywords.length === 0) return 0;
@@ -1334,13 +1336,11 @@ export default function App() {
         ) : (
           <div className="grid gap-3 sm:gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {(activeTab === 'home' && !committedSearch
-              ? [...filteredAggregated].sort((a, b) => {
-                  const hasPrefs = Object.keys(preferredCategories).length > 0;
-                  const scoreA = hasPrefs ? (preferredCategories[a.category] ?? 0) : 0;
-                  const scoreB = hasPrefs ? (preferredCategories[b.category] ?? 0) : 0;
-                  if (scoreB !== scoreA) return scoreB - scoreA;
-                  return new Date(b.posts[0]?.createdAt || 0).getTime() - new Date(a.posts[0]?.createdAt || 0).getTime();
-                }).slice(0, 12)
+              // 「最新の調味料」なので、いちばん新しい投稿があった調味料から順に並べる
+              // （以前は好みのカテゴリを先にしていたため、古い投稿が上に来ていた）
+              ? [...filteredAggregated].sort((a, b) =>
+                  new Date(b.posts[0]?.createdAt || 0).getTime() - new Date(a.posts[0]?.createdAt || 0).getTime()
+                ).slice(0, 12)
               : filteredAggregated
             ).map(aggregated => (
               <CondimentCard
