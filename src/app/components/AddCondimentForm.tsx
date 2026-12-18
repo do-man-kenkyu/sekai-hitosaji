@@ -185,6 +185,18 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     }
   };
 
+  // 必須・任意をひと目で分かるようにする印（すべての項目の見出しに付ける）
+  const Required = () => (
+    <span className="ml-1.5 inline-block align-middle px-1.5 py-0.5 rounded bg-red-500 text-white text-[10px] font-bold leading-none">
+      {language === 'ja' ? '必須' : 'Required'}
+    </span>
+  );
+  const Optional = () => (
+    <span className="ml-1.5 inline-block align-middle px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-bold leading-none">
+      {language === 'ja' ? '任意' : 'Optional'}
+    </span>
+  );
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
@@ -196,8 +208,16 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* 入力の決まりを最初に説明する */}
+          <p className="text-xs text-[#5c3d11] bg-[#fdf5ea] border border-[#e2d5c0] rounded-lg px-3 py-2 leading-relaxed">
+            {language === 'ja' ? (
+              <><Required />の項目をすべて入力すると投稿できます。<Optional />の項目は空欄のままでもかまいません。</>
+            ) : (
+              <>Fill in every <Required /> item to post. <Optional /> items can be left blank.</>
+            )}
+          </p>
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'condimentName')} *</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'condimentName')}<Required /></label>
             <input
               type="text"
               required
@@ -209,7 +229,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'category')} *</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'category')}<Required /></label>
             <select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -224,20 +244,19 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           <div>
             {/* 説明は任意（必須はおすすめ料理） */}
             <label className="block text-sm font-medium mb-1">
-              {t(language, 'condimentDescription')}
-              <span className="ml-1 text-xs font-normal text-gray-400">{language === 'ja' ? '（任意）' : '(optional)'}</span>
+              {t(language, 'condimentDescription')}<Optional />
             </label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
-              placeholder={language === 'ja' ? 'この調味料の特徴や使い方を説明してください' : 'Describe the characteristics and usage of this condiment'}
+              rows={2}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a] resize-y"
+              placeholder={language === 'ja' ? '特徴や使い方など（空欄でもかまいません）' : 'Features or how to use it (can be left blank)'}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'originPrefecture')} *</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'originPrefecture')}<Required /></label>
             <select
               required
               value={formData.origin}
@@ -254,7 +273,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           <div>
             <label className="block text-sm font-medium mb-2 flex items-center gap-2">
               <Repeat size={16} />
-              {t(language, 'repeatRatingLabel')}
+              {t(language, 'repeatRatingLabel')}<Required />
             </label>
             <div className="flex items-center gap-2">
               {[1, 2, 3, 4, 5].map(value => (
@@ -274,7 +293,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'purchaseLocationLabel')} *</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'purchaseLocationLabel')}<Required /></label>
             <select
               value={formData.purchaseLocation}
               onChange={(e) => setFormData({ ...formData, purchaseLocation: e.target.value as PurchaseLocation })}
@@ -287,7 +306,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">{t(language, 'tasteProfileLabel')} *</label>
+            <label className="block text-sm font-medium mb-2">{t(language, 'tasteProfileLabel')}<Required /></label>
             {/* 各項目 1〜5。0 があるとグラフが中心につぶれるので最小は 1 */}
             <div className="space-y-3 mb-4">
               {TASTE_KEYS.map(key => (
@@ -313,7 +332,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'recommendedDishesLabel')} *</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'recommendedDishesLabel')}<Required /></label>
             <div className="space-y-2">
               <div className="flex gap-2">
                 <input
@@ -321,13 +340,13 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                   value={newDish}
                   onChange={(e) => setNewDish(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDish())}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+                  className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
                   placeholder={t(language, 'recommendedDishesPlaceholder')}
                 />
                 <button
                   type="button"
                   onClick={addDish}
-                  className="px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors"
+                  className="flex-shrink-0 px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors"
                 >
                   <Plus size={16} />
                 </button>
@@ -357,7 +376,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           {/* 相性のよい調味料 */}
           <div>
             <label className="block text-sm font-medium mb-1">
-              {language === 'ja' ? '相性のよい調味料（任意）' : 'Pairing Condiments (optional)'}
+              {language === 'ja' ? '相性のよい調味料' : 'Pairing Condiments'}<Optional />
             </label>
             <p className="text-xs text-gray-500 mb-2">
               {language === 'ja'
@@ -372,13 +391,13 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 value={newPairing}
                 onChange={(e) => setNewPairing(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addPairing())}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-orange-400"
+                className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-orange-400"
                 placeholder={language === 'ja' ? '例: 醤油、オリーブオイル など' : 'e.g., soy sauce, olive oil'}
               />
               <button
                 type="button"
                 onClick={addPairing}
-                className="px-3 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors"
+                className="flex-shrink-0 px-3 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors"
               >
                 <Plus size={16} />
               </button>
@@ -502,7 +521,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'condimentImageLabel')}</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'condimentImageLabel').replace(/（必須）|\s*\(Required\)/, '')}<Required /></label>
             {formData.imageUrl && (
               <div className="mb-2 relative">
                 <img
@@ -535,7 +554,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'dishImageLabel')}</label>
+            <label className="block text-sm font-medium mb-1">{t(language, 'dishImageLabel').replace(/（任意）|\s*\(Optional\)/, '')}<Optional /></label>
             {formData.dishImageUrl && (
               <div className="mb-2 relative">
                 <img
