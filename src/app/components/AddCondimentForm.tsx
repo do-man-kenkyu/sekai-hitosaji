@@ -6,6 +6,7 @@ import { TasteRadarChart } from './TasteRadarChart';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/translations';
 import { uploadCondimentImage } from '../../lib/storage';
 import { matchCondimentPhoto, photoMatchAvailable, PhotoMatchCandidate } from '../../lib/photoMatch';
+import { nameKey } from '../condimentAliases';
 
 interface AddCondimentFormProps {
   onAdd: (condiment: {
@@ -61,7 +62,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
   const photoCandidates = useMemo<PhotoMatchCandidate[]>(() => {
     const groups = new Map<string, Condiment[]>();
     matchCandidates.forEach(c => {
-      const key = c.name.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+      const key = nameKey(c.name);
       if (!key) return;
       groups.set(key, [...(groups.get(key) ?? []), c]);
     });
@@ -310,7 +311,9 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             {photoCheck.status === 'checking' && (
               <p className="mt-2 flex items-center gap-1.5 text-xs text-[#7c4a1e]">
                 <Loader2 size={14} className="animate-spin" />
-                {language === 'ja' ? '写真から、同じ調味料が投稿されていないか調べています…' : 'Checking whether this condiment has already been posted…'}
+                {language === 'ja'
+                  ? '写真から、同じ調味料が投稿されていないか調べています…（このまま下の項目の入力を続けて大丈夫です）'
+                  : 'Checking whether this condiment has already been posted… (you can keep filling in the form)'}
               </p>
             )}
             {photoCheck.status === 'match' && (

@@ -105,6 +105,7 @@ VITE_EMAILJS_PUBLIC_KEY=
 | ファイル | 役割 |
 |---|---|
 | `admin.ts` | 管理者メール一覧 `ADMIN_EMAILS` と `isAdmin()` |
+| `condimentAliases.ts` | 同じ調味料なのに名前が違う投稿の対応表（別名 → 代表の名前）。表示とカードのまとめ方だけに使い、投稿の名前は書き換えない。追加は投稿写真で同じ商品と確かめてから |
 | `idleLogout.ts` | 1時間無操作で自動ログアウト（最終操作時刻を localStorage に保持） |
 | `chatHistory.ts` | AIチャット履歴を sessionStorage に保持（ログアウト時に破棄） |
 | `searchLog.ts` | 検索キーワードを月別に localStorage へ記録し管理パネルで集計 |

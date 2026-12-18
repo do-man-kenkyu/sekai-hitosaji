@@ -27,9 +27,31 @@ export const geminiAvailable = () => !!GEMINI_API_KEY && GEMINI_API_KEY.length >
 
 let modelUrls: string[] | null = null;
 
-async function getModelUrls(): Promise<string[]> {
-  if (modelUrls) return modelUrls;
-  const res = await fetch(`${GEMINI_BASE}/v1beta/models?key=${GEMINI_API_KEY}`);
+// 使えるモデルの一覧は毎回取りに行くと 1 往復ぶん遅くなるので、端末に 1 日覚えておく
+const MODEL_CACHE_KEY = 'geminiModels_v1';
+const MODEL_CACHE_MS = 24 * 60 * 60 * 1000;
+
+/** 時間切れつきの fetch（ms を過ぎたら中断して例外にする） */
+async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getModelNames(): Promise<string[]> {
+  try {
+    const cached = JSON.parse(localStorage.getItem(MODEL_CACHE_KEY) ?? 'null');
+    if (cached && Date.now() - cached.at < MODEL_CACHE_MS && Array.isArray(cached.models) && cached.models.length) {
+      return cached.models;
+    }
+  } catch {
+    // 読めなければ取り直す
+  }
+  const res = await fetchWithTimeout(`${GEMINI_BASE}/v1beta/models?key=${GEMINI_API_KEY}`, {}, 5000);
   if (!res.ok) throw new Error(`models HTTP ${res.status}`);
   const data = await res.json();
   const available: string[] = (data.models ?? [])
@@ -40,7 +62,18 @@ async function getModelUrls(): Promise<string[]> {
     ...MODEL_PREFERENCE.filter(m => available.includes(m)),
     ...available.filter(m => /flash/.test(m) && !MODEL_PREFERENCE.includes(m)),
   ];
-  modelUrls = ordered.map(m => `${GEMINI_BASE}/v1beta/models/${m}:generateContent?key=${GEMINI_API_KEY}`);
+  try {
+    localStorage.setItem(MODEL_CACHE_KEY, JSON.stringify({ at: Date.now(), models: ordered }));
+  } catch {
+    // 保存できなくても動く
+  }
+  return ordered;
+}
+
+async function getModelUrls(): Promise<string[]> {
+  if (modelUrls) return modelUrls;
+  const names = await getModelNames();
+  modelUrls = names.map(m => `${GEMINI_BASE}/v1beta/models/${m}:generateContent?key=${GEMINI_API_KEY}`);
   return modelUrls;
 }
 
@@ -49,8 +82,14 @@ async function getModelUrls(): Promise<string[]> {
  * parts には文章（{ text }）や画像（{ inline_data: { mime_type, data } }）を入れる。
  * isValid で中身を確かめ、形がおかしければ次のモデルを試す。
  */
-export async function geminiGenerateJSON<T>(parts: unknown[], isValid: (v: unknown) => v is T): Promise<T | null> {
+export async function geminiGenerateJSON<T>(
+  parts: unknown[],
+  isValid: (v: unknown) => v is T,
+  // timeoutMs：1 回の依頼の待ち時間の上限。deadlineMs：全体（モデルを順に試す分も含む）の上限
+  { timeoutMs = 20000, deadlineMs = 60000 }: { timeoutMs?: number; deadlineMs?: number } = {}
+): Promise<T | null> {
   if (!geminiAvailable()) return null;
+  const deadline = Date.now() + deadlineMs;
   let urls: string[];
   try {
     urls = await getModelUrls();
@@ -58,15 +97,17 @@ export async function geminiGenerateJSON<T>(parts: unknown[], isValid: (v: unkno
     return null;
   }
   for (const url of urls) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return null; // 時間切れ：あきらめる
     try {
       const generationConfig: Record<string, unknown> = { temperature: 0, responseMimeType: 'application/json' };
       // 2.5 系は「思考」に出力枠を使って途中で切れることがあるので、思考をオフにする
       if (/2\.5/.test(url)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig }),
-      });
+      }, Math.min(timeoutMs, remaining));
       if (!res.ok) continue; // 枠切れ（429）などは次のモデルへ
       const data = await res.json();
       const raw = (data.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('');

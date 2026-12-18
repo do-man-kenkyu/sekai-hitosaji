@@ -22,8 +22,11 @@ export interface PhotoMatchResult {
 
 // 同じと判断する確からしさの下限（これより低い判定は提案しない）
 const MIN_CONFIDENCE = 0.6;
-// Gemini に送る画像の長辺（ラベルが読める程度に縮めて、通信量を減らす）
-const MAX_SIDE = 768;
+// Gemini に送る画像の長辺（ラベルが読める程度に縮めて、通信量と待ち時間を減らす）
+const MAX_SIDE = 512;
+// これより長くかかるときはあきらめる（投稿する人を待たせないため。入力はその間も続けられる）
+const TIMEOUT_MS = 8000;
+const DEADLINE_MS = 12000;
 
 async function toSmallJpegBase64(file: Blob): Promise<string | null> {
   try {
@@ -33,7 +36,7 @@ async function toSmallJpegBase64(file: Blob): Promise<string | null> {
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
     return dataUrl.split(',')[1] ?? null;
   } catch {
     return null;
@@ -69,7 +72,8 @@ export async function matchCondimentPhoto(file: Blob, candidates: PhotoMatchCand
 
   const answer = await geminiGenerateJSON(
     [{ inline_data: { mime_type: 'image/jpeg', data: image } }, { text: prompt }],
-    isAnswer
+    isAnswer,
+    { timeoutMs: TIMEOUT_MS, deadlineMs: DEADLINE_MS }
   );
   if (!answer) return null;
 
