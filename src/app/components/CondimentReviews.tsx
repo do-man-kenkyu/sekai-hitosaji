@@ -1,4 +1,4 @@
-import { X, Star, MapPin, ChevronLeft, Utensils, ShoppingBag, User, BarChart2 } from 'lucide-react';
+import { X, Star, MapPin, ChevronLeft, Utensils, ShoppingBag, User, BarChart2, Globe } from 'lucide-react';
 import { AggregatedCondiment, User as UserType } from '../types';
 import { TasteRadarChart } from './TasteRadarChart';
 import { Comments } from './Comments';
@@ -66,10 +66,12 @@ export function CondimentReviews({ aggregated, onClose, onViewUser, language, cu
             <span className="text-[#e8d5b0] text-sm">
               {t(language, 'totalPostsCount', { count: aggregated.postCount })}
             </span>
-            <div className="flex items-center gap-1 ml-auto">
-              <MapPin size={12} className="text-[#c17f3a]" />
-              <span className="text-[#e8d5b0] text-xs">{aggregated.origin}</span>
-            </div>
+            {aggregated.origin && (
+              <div className="flex items-center gap-1 ml-auto">
+                <MapPin size={12} className="text-[#c17f3a]" />
+                <span className="text-[#e8d5b0] text-xs">{aggregated.origin}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -205,14 +207,23 @@ export function CondimentReviews({ aggregated, onClose, onViewUser, language, cu
                         <ShoppingBag size={10} />
                         {t(language, PURCHASE_LOCATION_KEYS[post.purchaseLocation])}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onFilterByOrigin?.(post.origin)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-[#f5ede0] text-[#7c4a1e] text-[10px] rounded-lg border border-[#e8d5b0] hover:bg-[#fdf5ea] hover:border-[#c17f3a] transition-colors"
-                      >
-                        <MapPin size={10} />
-                        {post.origin}
-                      </button>
+                      {post.origin && (
+                        <button
+                          type="button"
+                          onClick={() => onFilterByOrigin?.(post.origin)}
+                          className="flex items-center gap-1 px-2.5 py-1 bg-[#f5ede0] text-[#7c4a1e] text-[10px] rounded-lg border border-[#e8d5b0] hover:bg-[#fdf5ea] hover:border-[#c17f3a] transition-colors"
+                        >
+                          <MapPin size={10} />
+                          {post.origin}
+                        </button>
+                      )}
+                      {/* 購入した地域（投稿した人が入力したときだけ） */}
+                      {post.purchaseRegion && (
+                        <span className="flex items-center gap-1 px-2.5 py-1 bg-white text-[#7c4a1e] text-[10px] rounded-lg border border-[#e8d5b0]">
+                          <Globe size={10} />
+                          {language === 'ja' ? `購入: ${post.purchaseRegion}` : `Bought in ${post.purchaseRegion}`}
+                        </span>
+                      )}
                     </div>
 
                     {/* Taste radar (collapsible) */}

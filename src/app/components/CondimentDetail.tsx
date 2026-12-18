@@ -105,10 +105,12 @@ export function CondimentDetail({ condiment, onClose, language, onToggleLike, on
                 {t(language, CATEGORY_KEYS[condiment.category])}
               </span>
               <h2 className="text-2xl font-bold text-white leading-tight">{condiment.name}</h2>
-              <div className="flex items-center gap-1.5 mt-1">
-                <MapPin size={12} className="text-[#c17f3a]" />
-                <span className="text-sm text-[#e8d5b0]">{condiment.origin}</span>
-              </div>
+              {condiment.origin && (
+                <div className="flex items-center gap-1.5 mt-1">
+                  <MapPin size={12} className="text-[#c17f3a]" />
+                  <span className="text-sm text-[#e8d5b0]">{condiment.origin}</span>
+                </div>
+              )}
             </div>
             <div className="flex flex-col items-center bg-black/30 backdrop-blur-sm rounded-xl px-3 py-2">
               <div className="flex items-center gap-0.5 mb-0.5">
@@ -229,20 +231,32 @@ export function CondimentDetail({ condiment, onClose, language, onToggleLike, on
                 <ChevronRight size={14} className="text-[#c17f3a] flex-shrink-0" />
               </p>
             </button>
-            <button
-              type="button"
-              onClick={() => onFilterByOrigin?.(condiment.origin)}
-              className="text-left bg-white rounded-xl border border-[#e2d5c0] p-3 hover:border-[#c17f3a] hover:bg-[#fdf5ea] transition-colors"
-            >
-              <div className="flex items-center gap-1.5 mb-1">
-                <MapPin size={12} className="text-[#c17f3a]" />
-                <span className="text-[10px] font-bold text-[#7c4a1e] uppercase tracking-wide">{t(language, 'origin')}</span>
+            {condiment.origin && (
+              <button
+                type="button"
+                onClick={() => onFilterByOrigin?.(condiment.origin)}
+                className="text-left bg-white rounded-xl border border-[#e2d5c0] p-3 hover:border-[#c17f3a] hover:bg-[#fdf5ea] transition-colors"
+              >
+                <div className="flex items-center gap-1.5 mb-1">
+                  <MapPin size={12} className="text-[#c17f3a]" />
+                  <span className="text-[10px] font-bold text-[#7c4a1e] uppercase tracking-wide">{t(language, 'origin')}</span>
+                </div>
+                <p className="text-sm font-medium text-[#3d1f00] flex items-center justify-between gap-1">
+                  {condiment.origin}
+                  <ChevronRight size={14} className="text-[#c17f3a] flex-shrink-0" />
+                </p>
+              </button>
+            )}
+            {/* 購入した地域（投稿した人が入力したときだけ） */}
+            {condiment.purchaseRegion && (
+              <div className="bg-white rounded-xl border border-[#e2d5c0] p-3">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Globe size={12} className="text-[#c17f3a]" />
+                  <span className="text-[10px] font-bold text-[#7c4a1e] uppercase tracking-wide">{language === 'ja' ? '購入した地域' : 'Bought in'}</span>
+                </div>
+                <p className="text-sm font-medium text-[#3d1f00]">{condiment.purchaseRegion}</p>
               </div>
-              <p className="text-sm font-medium text-[#3d1f00] flex items-center justify-between gap-1">
-                {condiment.origin}
-                <ChevronRight size={14} className="text-[#c17f3a] flex-shrink-0" />
-              </p>
-            </button>
+            )}
           </div>
 
           {/* Dish photo */}

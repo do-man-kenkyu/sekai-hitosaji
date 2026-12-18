@@ -66,6 +66,7 @@ export interface Database {
           recommended_dishes: string[];
           repeat_rating: number;
           purchase_location: string;
+          purchase_region?: string | null;
           taste_profile: Json;
           image_url: string;
           user_id: string;
@@ -80,6 +81,7 @@ export interface Database {
           recommended_dishes?: string[];
           repeat_rating: number;
           purchase_location: string;
+          purchase_region?: string | null;
           taste_profile: Json;
           image_url: string;
           user_id: string;

@@ -6,6 +6,7 @@
 // Gemini の鍵が無い・失敗したときは null を返し、何も提案しない。
 
 import { geminiAvailable, geminiGenerateJSON } from './geminiTranslate';
+import { PREFECTURES } from '../app/types';
 
 export interface PhotoMatchCandidate {
   name: string;
@@ -18,6 +19,8 @@ export interface PhotoMatchResult {
   match: PhotoMatchCandidate | null;
   /** ラベルから読み取った商品名（読み取れなければ null） */
   detectedName: string | null;
+  /** ラベルの製造者の住所などから読み取った産地（PREFECTURES のどれか。分からなければ null） */
+  origin: string | null;
 }
 
 // 同じと判断する確からしさの下限（これより低い判定は提案しない）
@@ -43,14 +46,15 @@ async function toSmallJpegBase64(file: Blob): Promise<string | null> {
   }
 }
 
-type GeminiAnswer = { match: string | null; confidence: number; detected_name: string | null };
+type GeminiAnswer = { match: string | null; confidence: number; detected_name: string | null; origin?: string | null };
 
 const isAnswer = (v: unknown): v is GeminiAnswer => {
   if (!v || typeof v !== 'object') return false;
   const o = v as Record<string, unknown>;
   return (o.match === null || typeof o.match === 'string')
     && typeof o.confidence === 'number'
-    && (o.detected_name === null || o.detected_name === undefined || typeof o.detected_name === 'string');
+    && (o.detected_name === null || o.detected_name === undefined || typeof o.detected_name === 'string')
+    && (o.origin === null || o.origin === undefined || typeof o.origin === 'string');
 };
 
 export const photoMatchAvailable = geminiAvailable;
@@ -66,9 +70,12 @@ export async function matchCondimentPhoto(file: Blob, candidates: PhotoMatchCand
     'Below is the list of condiments that have already been posted. If the photo shows the same product as one of them ' +
     '(same product, even if the name is written in another language, spelling or abbreviation), set "match" to that item\'s ' +
     '"name" copied exactly from the list. If it is a different product or you are not sure, set "match" to null.\n' +
+    'Also find where the product is made, from the manufacturer\'s or seller\'s address printed on the label ' +
+    '(製造者・販売者・製造所 etc.). Set "origin" to exactly one of these values: ' + JSON.stringify(PREFECTURES) +
+    ' ("海外" means made outside Japan). If you cannot read it, set "origin" to null. Do not guess.\n' +
     'Return ONLY JSON: {"match": string|null, "confidence": number between 0 and 1, ' +
-    '"detected_name": the product name read from the label in its original language, or null}.\n\n' +
-    JSON.stringify(list);
+    '"detected_name": the product name read from the label in its original language, or null, "origin": string|null}.\n\n' +
+    'Already posted condiments:\n' + JSON.stringify(list);
 
   const answer = await geminiGenerateJSON(
     [{ inline_data: { mime_type: 'image/jpeg', data: image } }, { text: prompt }],
@@ -81,5 +88,7 @@ export async function matchCondimentPhoto(file: Blob, candidates: PhotoMatchCand
     ? candidates.find(c => c.name === answer.match) ?? null
     : null;
   const detected = answer.detected_name?.trim();
-  return { match, detectedName: detected ? detected : null };
+  // 決められた値（都道府県・海外）以外は使わない
+  const origin = answer.origin && (PREFECTURES as readonly string[]).includes(answer.origin) ? answer.origin : null;
+  return { match, detectedName: detected ? detected : null, origin };
 }

@@ -42,6 +42,7 @@ function rowToCondiment(row: any): Condiment {
     pairingCondiments: row.pairing_condiments ?? [],
     repeatRating: row.repeat_rating,
     purchaseLocation: row.purchase_location,
+    purchaseRegion: row.purchase_region ?? '',
     // 以前の投稿は「辛み」が無い・0 の項目がある。表示用に 1〜5 にそろえる
     tasteProfile: normalizeTaste(row.taste_profile),
     imageUrl: row.image_url,
@@ -78,6 +79,7 @@ export async function insertCondiment(
       pairing_condiments: condiment.pairingCondiments ?? [],
       repeat_rating: condiment.repeatRating,
       purchase_location: condiment.purchaseLocation,
+      purchase_region: condiment.purchaseRegion?.trim() || null,
       taste_profile: condiment.tasteProfile as any,
       image_url: condiment.imageUrl,
       user_id: userId,
@@ -103,6 +105,7 @@ export async function updateCondiment(
       pairing_condiments: condiment.pairingCondiments ?? [],
       repeat_rating: condiment.repeatRating,
       purchase_location: condiment.purchaseLocation,
+      purchase_region: condiment.purchaseRegion?.trim() || null,
       taste_profile: condiment.tasteProfile as any,
       image_url: condiment.imageUrl,
     })

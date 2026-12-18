@@ -88,16 +88,18 @@ export function CondimentCard({ aggregated, onViewReviews, language, onToggleLik
         {/* Origin
             押すと同じ産地の調味料一覧へ。カード自体もクリックできるので、
             そちらが同時に反応しないよう stopPropagation している。 */}
-        <div className="flex items-center gap-1 mb-2">
-          <MapPin size={11} className="text-[#c17f3a] flex-shrink-0" />
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onFilterByOrigin?.(aggregated.origin); }}
-            className="text-[10px] text-[#a07850] underline decoration-dotted underline-offset-2 hover:text-[#7c4a1e]"
-          >
-            {aggregated.origin}
-          </button>
-        </div>
+        {aggregated.origin && (
+          <div className="flex items-center gap-1 mb-2">
+            <MapPin size={11} className="text-[#c17f3a] flex-shrink-0" />
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onFilterByOrigin?.(aggregated.origin); }}
+              className="text-[10px] text-[#a07850] underline decoration-dotted underline-offset-2 hover:text-[#7c4a1e]"
+            >
+              {aggregated.origin}
+            </button>
+          </div>
+        )}
 
         {/* Dishes
             押すとその料理に合う調味料の一覧へ。カード本体のクリックと重ならないよう stopPropagation する。 */}
