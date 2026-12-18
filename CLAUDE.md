@@ -14,6 +14,26 @@ lint・テストのスクリプトは未設定。
 ### デプロイ
 `main` ブランチへの push で `.github/workflows/deploy.yml` が GitHub Pages にデプロイする。本番は `/sekai-hitosaji/` のサブパスで配信されるため、`vite.config.ts` は `build` 時のみ `base: '/sekai-hitosaji/'` を設定している。`public/` 配下の画像パスは `src/app/assetPath.ts` の `withBase()` を通すこと。
 
+公開先は2か所あり、どちらも公開パスは `/sekai-hitosaji/`：
+- GitHub Pages：https://do-man-kenkyu.github.io/sekai-hitosaji/ （`main` へのマージで自動公開）
+- 企業サーバー：https://www.oliversauce.com/sekai-hitosaji/ （自動では更新されない。ソースコード一式の zip を企業に送り、先方で `pnpm build` して `dist` を差し替えてもらう）
+
+## 変更を反映するときの決まり（毎回これに従う）
+
+コードを変更したら、ユーザーに確認を取らずに次の流れで GitHub Pages まで反映する。
+
+1. 変更する
+2. `pnpm build` が通ることを確認する（lint・テストは未設定）。画面に関わる変更は、手元で起動してスマホ幅で表示を確認する
+3. 作業ブランチにコミットして push する。前のプルリクエストがマージ済みなら、作業ブランチを最新の `main` から作り直してから始める
+4. `main` 向けのプルリクエストを作る（説明は日本語。変更内容と確認したことを書く）
+5. マージする（`gh api -X PUT repos/do-man-kenkyu/sekai-hitosaji/pulls/<番号>/merge -f merge_method=merge`）
+6. 公開の Actions（Deploy to GitHub Pages）が成功したことを確認し、ユーザーに確認してほしい点を伝える
+
+例外：
+- ユーザーが「マージはしないで」「確認してから公開したい」と言ったときは、4 のプルリクエスト作成で止める
+- Supabase で SQL の実行が必要な変更は、5 のマージの前にユーザーに SQL の実行を頼み、終わってからマージする（SQL はこちらからは実行できない）
+- 企業サーバー向けには、マージ後の `main` から zip（`道満調味料研究所 DB1/` と `世界のひとさじ.url` を除く）を作り、送付用のメール文と一緒にユーザーに渡す
+
 ## 環境変数
 
 `.env` ファイルが必要：
