@@ -35,7 +35,9 @@ export function aggregateCondiments(condiments: Condiment[]): AggregatedCondimen
     const nameCounts = new Map<string, number>();
     sortedPosts.forEach(p => nameCounts.set(p.name.trim(), (nameCounts.get(p.name.trim()) ?? 0) + 1));
     const displayName = [...nameCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
-    const representative = sortedPosts.find(p => !p.isAlias) ?? sortedPosts[0];
+    // 産地は任意なので、産地が入っている投稿を優先する
+    const representative =
+      sortedPosts.find(p => !p.isAlias && p.origin) ?? sortedPosts.find(p => p.origin) ?? sortedPosts.find(p => !p.isAlias) ?? sortedPosts[0];
 
     aggregated.push({
       name: displayName,

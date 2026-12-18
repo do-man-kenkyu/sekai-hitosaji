@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { X, Search, Image, Plus, Star, Repeat, ChevronDown, Loader2, Sparkles, Check } from 'lucide-react';
 import { TasteProfile, PurchaseLocation, PREFECTURES, Condiment } from '../types';
 import { TASTE_KEYS, TASTE_MIN, TASTE_MAX, normalizeTaste } from '../utils/taste';
@@ -7,6 +7,7 @@ import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/tran
 import { uploadCondimentImage } from '../../lib/storage';
 import { matchCondimentPhoto, photoMatchAvailable, PhotoMatchCandidate } from '../../lib/photoMatch';
 import { nameKey } from '../condimentAliases';
+import { prefectureLabel } from '../i18n/labels';
 
 interface AddCondimentFormProps {
   onAdd: (condiment: {
@@ -20,6 +21,7 @@ interface AddCondimentFormProps {
     pairingCondiments: string[];
     repeatRating: number;
     purchaseLocation: PurchaseLocation;
+    purchaseRegion?: string;
     tasteProfile: TasteProfile;
   }) => void;
   onClose: () => void;
@@ -30,6 +32,12 @@ interface AddCondimentFormProps {
   // 写真から「同じ調味料」を探すための、投稿済みの調味料（翻訳前の元の名前）
   matchCandidates?: Condiment[];
 }
+
+// 購入した地域の入力候補（自由に入力もできる）
+const PURCHASE_COUNTRIES = {
+  ja: ['日本', '韓国', '中国', '台湾', '香港', 'タイ', 'ベトナム', 'インドネシア', 'マレーシア', 'シンガポール', 'フィリピン', 'インド', 'アメリカ', 'カナダ', 'メキシコ', 'ブラジル', 'イギリス', 'フランス', 'ドイツ', 'イタリア', 'スペイン', 'オーストラリア'],
+  en: ['Japan', 'South Korea', 'China', 'Taiwan', 'Hong Kong', 'Thailand', 'Vietnam', 'Indonesia', 'Malaysia', 'Singapore', 'Philippines', 'India', 'USA', 'Canada', 'Mexico', 'Brazil', 'UK', 'France', 'Germany', 'Italy', 'Spain', 'Australia'],
+};
 
 const purchaseLocations: PurchaseLocation[] = [
   'スーパー',
@@ -83,12 +91,21 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     | { status: 'detected'; name: string }
     | { status: 'applied'; name: string };
   const [photoCheck, setPhotoCheck] = useState<PhotoCheck>({ status: 'idle' });
+  // 写真のラベルから産地を読み取って自動で入れたとき、その産地（案内表示用）
+  const [originAutoFilled, setOriginAutoFilled] = useState<string | null>(null);
 
   const runPhotoCheck = async (file: File) => {
     // 編集中や、Gemini が使えないときは判定しない
-    if (isEditing || !photoMatchAvailable() || photoCandidates.length === 0) return;
+    if (isEditing || !photoMatchAvailable()) return;
     setPhotoCheck({ status: 'checking' });
     const result = await matchCondimentPhoto(file, photoCandidates);
+    // 産地が空欄なら、ラベルの製造者の住所などから読み取った産地を入れておく
+    // （判定を待つ間に本人が産地を選んでいたら、そちらを優先する）
+    const readOrigin = result?.origin;
+    if (readOrigin && !originRef.current) {
+      setFormData(prev => ({ ...prev, origin: readOrigin }));
+      setOriginAutoFilled(readOrigin);
+    }
     if (result?.match) {
       setPhotoCheck({ status: 'match', candidate: result.match });
     } else if (result?.detectedName) {
@@ -116,8 +133,12 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     imageUrl: editingCondiment?.imageUrl ?? '',
     dishImageUrl: editingCondiment?.dishImageUrl ?? '',
     repeatRating: editingCondiment?.repeatRating ?? 3,
-    purchaseLocation: (editingCondiment?.purchaseLocation ?? 'スーパー') as PurchaseLocation
+    purchaseLocation: (editingCondiment?.purchaseLocation ?? 'スーパー') as PurchaseLocation,
+    purchaseRegion: editingCondiment?.purchaseRegion ?? '',
   });
+  // 写真の判定が返ってきた時点の産地を見るための参照（状態の更新は後から反映されるため）
+  const originRef = useRef(formData.origin);
+  originRef.current = formData.origin;
   // 新規は全項目 1 から。編集時は以前の投稿（辛み無し・0 あり）も 1〜5 にそろえる
   const [tasteProfile, setTasteProfile] = useState<TasteProfile>(normalizeTaste(editingCondiment?.tasteProfile));
   const [recommendedDishes, setRecommendedDishes] = useState<string[]>(editingCondiment?.recommendedDishes ?? []);
@@ -153,7 +174,6 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     // 足りない項目があれば、どれが足りないかを具体的に伝える
     const missing: string[] = [];
     if (!formData.name) missing.push(t(language, 'condimentName'));
-    if (!formData.origin) missing.push(t(language, 'origin'));
     if (!formData.imageUrl) missing.push(t(language, 'condimentImage'));
     if (finalDishes.length === 0) missing.push(t(language, 'recommendedDishesLabel'));
 
@@ -414,18 +434,31 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'originPrefecture')}<Required /></label>
+            {/* 産地は調味料そのものの情報（作られた場所）。分からなければ空欄でよい */}
+            <label className="block text-sm font-medium mb-1">{t(language, 'originPrefecture')}<Optional /></label>
+            <p className="text-xs text-gray-500 mb-1.5">
+              {language === 'ja'
+                ? '調味料が作られた場所です（ラベルの製造者の住所などで分かります）。わからなければ空欄のままで大丈夫です。'
+                : 'Where the condiment is made (see the maker\'s address on the label). Leave blank if you don\'t know.'}
+            </p>
             <select
-              required
               value={formData.origin}
-              onChange={(e) => setFormData({ ...formData, origin: e.target.value })}
+              onChange={(e) => { setFormData({ ...formData, origin: e.target.value }); setOriginAutoFilled(null); }}
               className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
             >
-              <option value="">{t(language, 'selectPrefecture')}</option>
+              <option value="">{language === 'ja' ? 'わからない' : "Don't know"}</option>
               {PREFECTURES.map(pref => (
-                <option key={pref} value={pref}>{pref}</option>
+                <option key={pref} value={pref}>{prefectureLabel(language, pref)}</option>
               ))}
             </select>
+            {originAutoFilled && formData.origin === originAutoFilled && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-green-700">
+                <Check size={14} />
+                {language === 'ja'
+                  ? `写真のラベルから「${originAutoFilled}」と読み取って入力しました。違う場合は選び直してください。`
+                  : `Filled in "${prefectureLabel(language, originAutoFilled)}" from the label in the photo. Change it if it's wrong.`}
+              </p>
+            )}
           </div>
 
           <div>
@@ -461,6 +494,29 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 <option key={loc} value={loc}>{t(language, PURCHASE_LOCATION_KEYS[loc])}</option>
               ))}
             </select>
+          </div>
+
+          {/* 購入した地域（国・都道府県）。投稿した人ごとに違ってよい。試食だけなら空欄 */}
+          <div>
+            <label className="block text-sm font-medium mb-1">
+              {language === 'ja' ? '購入した地域（国・都道府県）' : 'Where you bought it (country / prefecture)'}<Optional />
+            </label>
+            <p className="text-xs text-gray-500 mb-1.5">
+              {language === 'ja' ? '試食しただけの場合は空欄で大丈夫です。' : 'Leave blank if you only tasted it.'}
+            </p>
+            <input
+              type="text"
+              list="purchase-region-options"
+              maxLength={100}
+              value={formData.purchaseRegion}
+              onChange={(e) => setFormData({ ...formData, purchaseRegion: e.target.value })}
+              placeholder={language === 'ja' ? '例: 東京都、台湾、アメリカ など' : 'e.g. Tokyo, Taiwan, USA'}
+              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+            />
+            <datalist id="purchase-region-options">
+              {PREFECTURES.filter(p => p !== '海外').map(p => <option key={p} value={prefectureLabel(language, p)} />)}
+              {PURCHASE_COUNTRIES[language === 'ja' ? 'ja' : 'en'].map(c => <option key={c} value={c} />)}
+            </datalist>
           </div>
 
           <div>

@@ -79,7 +79,7 @@ export const translations = {
 
     // Condiment Detail
     repeatRating: 'リピート度',
-    purchaseLocation: '購入場所',
+    purchaseLocation: '購入したお店',
     recommendedDishes: 'おすすめ料理',
     tasteProfile: '味覚プロファイル',
     description: '説明',
@@ -93,10 +93,10 @@ export const translations = {
     category: 'カテゴリ',
     selectCategory: 'カテゴリを選択',
     condimentDescription: '説明',
-    originPrefecture: '産地（都道府県）',
+    originPrefecture: '産地（都道府県・海外）',
     selectPrefecture: '都道府県を選択',
     overseas: '海外',
-    purchaseLocationLabel: '購入場所',
+    purchaseLocationLabel: '購入したお店',
     selectPurchaseLocation: '購入場所を選択',
     repeatRatingLabel: 'リピート度 (1-5)',
     condimentImageLabel: '調味料の画像（必須）',
@@ -395,7 +395,7 @@ export const translations = {
 
     // Condiment Detail
     repeatRating: 'Repeat Rating',
-    purchaseLocation: 'Purchase Location',
+    purchaseLocation: 'Store',
     recommendedDishes: 'Recommended Dishes',
     tasteProfile: 'Taste Profile',
     description: 'Description',
@@ -412,7 +412,7 @@ export const translations = {
     originPrefecture: 'Origin (Prefecture)',
     selectPrefecture: 'Select prefecture',
     overseas: 'Overseas',
-    purchaseLocationLabel: 'Purchase Location',
+    purchaseLocationLabel: 'Type of store',
     selectPurchaseLocation: 'Select purchase location',
     repeatRatingLabel: 'Repeat Rating (1-5)',
     condimentImageLabel: 'Condiment Image (Required)',

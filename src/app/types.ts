@@ -79,6 +79,7 @@ export interface Condiment {
   pairingCondiments?: string[]; // 相性のよい調味料（任意）
   repeatRating: number; // リピートしたいか 1-5
   purchaseLocation: PurchaseLocation;
+  purchaseRegion?: string; // 購入した地域（国・都道府県）。任意
   tasteProfile: TasteProfile;
   imageUrl: string; // 必須
   dishImageUrl?: string; // 料理の画像（任意）

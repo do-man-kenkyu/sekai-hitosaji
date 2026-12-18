@@ -99,6 +99,7 @@ VITE_EMAILJS_PUBLIC_KEY=
 | `supabase_add_trend_articles.sql` / `supabase_update_trend_articles.sql` / `supabase_add_article_pdf.sql` / `supabase_make_article_body_optional.sql` | トレンドお知らせ記事テーブルの作成・更新・PDF添付・本文任意化 |
 | `supabase_update_repo_url.sql` | リポジトリ移管に伴う `image_url` 一括置換 |
 | `supabase_change_dohman_email.sql` | 「道満調味料研究所」アカウントのログインメール変更 |
+| `supabase_add_purchase_region.sql` | `condiments` に「購入した地域（国・都道府県）」列 `purchase_region` を追加（任意項目） |
 
 ### その他のユーティリティ（`src/app/`）
 

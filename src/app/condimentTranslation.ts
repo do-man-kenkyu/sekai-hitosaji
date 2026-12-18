@@ -7,7 +7,7 @@
 import { Condiment } from './types';
 import { tryTranslate, needsTranslation } from './translate';
 
-export type TranslatedFields = Pick<Condiment, 'name' | 'description' | 'origin' | 'recommendedDishes'> & {
+export type TranslatedFields = Pick<Condiment, 'name' | 'description' | 'origin' | 'recommendedDishes' | 'purchaseRegion'> & {
   postedBy: Condiment['postedBy'];
 };
 
@@ -23,13 +23,16 @@ function hash(s: string): string {
 }
 
 export function translationKey(c: Condiment, lang: string): string {
-  const content = [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes].join('\u0001');
+  // 購入した地域は後から追加した項目。空のときは含めない（以前の投稿の翻訳キャッシュをそのまま使えるように）
+  const content = [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes,
+    ...(c.purchaseRegion?.trim() ? [c.purchaseRegion] : [])].join('\u0001');
   return `${lang}:${c.id}:${hash(content)}`;
 }
 
 function condimentTexts(c: Condiment): string[] {
   // 空欄（null）の項目があっても落ちないよう、文字列にそろえる
-  return [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes].map(x => x ?? '');
+  return [c.name, c.description, c.origin, ...c.postedBy.tasteBadges, ...c.recommendedDishes,
+    ...(c.purchaseRegion?.trim() ? [c.purchaseRegion] : [])].map(x => x ?? '');
 }
 
 /** この投稿に、lang で表示するために訳す必要のある項目があるか */
@@ -53,7 +56,8 @@ export async function translateCondiment(c: Condiment, lang: string): Promise<{ 
       name: r[0],
       description: r[1],
       origin: r[2],
-      recommendedDishes: r.slice(3 + nBadges),
+      recommendedDishes: r.slice(3 + nBadges, 3 + nBadges + c.recommendedDishes.length),
+      purchaseRegion: c.purchaseRegion?.trim() ? r[3 + nBadges + c.recommendedDishes.length] : c.purchaseRegion,
       postedBy: {
         ...c.postedBy,
         tasteBadges: r.slice(3, 3 + nBadges) as Condiment['postedBy']['tasteBadges'],
