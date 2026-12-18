@@ -2,8 +2,8 @@ import { Globe, X } from 'lucide-react';
 import { Language } from '../i18n/translations';
 
 // 言語を選ぶ画面。
-// - 初めてサイトに入ったときは必ず表示し、選ぶまで閉じられない（dismissible = false）。
-//   選んだ言語は端末に保存され、次からはその言語で開く。
+// - サイトを開くたびに表示し、選ぶまで閉じられない（dismissible = false）。
+//   選んだ言語は端末に保存し、次に開いたときはその言語のボタンを強調しておく。
 // - 右上の言語ボタンから開いたときは、閉じるボタンでやめられる。
 // 日本語が読めない人にも分かるよう、案内文とボタンは日本語と英語を並べて書く。
 
@@ -14,12 +14,13 @@ const CHOICES: { value: Language; flag: string; label: string; sub: string }[] =
 
 interface Props {
   current: Language;
+  highlightCurrent: boolean;
   dismissible: boolean;
   onSelect: (lang: Language) => void;
   onClose: () => void;
 }
 
-export function LanguageChooser({ current, dismissible, onSelect, onClose }: Props) {
+export function LanguageChooser({ current, highlightCurrent, dismissible, onSelect, onClose }: Props) {
   return (
     <div
       className="fixed inset-0 z-[100] bg-[#3d1f00]/90 flex items-center justify-center p-5"
@@ -52,7 +53,7 @@ export function LanguageChooser({ current, dismissible, onSelect, onClose }: Pro
               type="button"
               onClick={() => onSelect(c.value)}
               className={`flex items-center gap-3 w-full px-4 py-3.5 rounded-xl border-2 text-left transition-colors ${
-                current === c.value && dismissible
+                current === c.value && highlightCurrent
                   ? 'border-[#7c4a1e] bg-[#fdf5ea]'
                   : 'border-[#e2d5c0] bg-white hover:border-[#c17f3a] hover:bg-[#fdf5ea]'
               }`}

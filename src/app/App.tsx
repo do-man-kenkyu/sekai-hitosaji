@@ -58,8 +58,15 @@ function readStoredLanguage(): Language | null {
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => readStoredLanguage() ?? 'ja');
-  // 初めて来た人には、使う言語を選んでもらうまで言語選択画面を出す
-  const [languageChooser, setLanguageChooser] = useState<'first' | 'change' | null>(() => (readStoredLanguage() ? null : 'first'));
+  // サイトを開くたびに、まず使う言語を選んでもらう（選ぶまで閉じられない）。
+  // 同じタブの中で再読み込みしたときは、もう選んでいるので出さない。
+  const [languageChooser, setLanguageChooser] = useState<'first' | 'change' | null>(() => {
+    try {
+      return sessionStorage.getItem('languageChosen') ? null : 'first';
+    } catch {
+      return 'first';
+    }
+  });
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [showUserRegistration, setShowUserRegistration] = useState(false);
@@ -125,6 +132,7 @@ export default function App() {
     setLanguage(lang);
     setLanguageChooser(null);
     try {
+      sessionStorage.setItem('languageChosen', '1');
       localStorage.setItem('language', lang);
     } catch {
       // 保存できない環境（プライベートモードなど）でも、表示の切り替えはできる
@@ -865,6 +873,8 @@ export default function App() {
       {languageChooser && (
         <LanguageChooser
           current={language}
+          // 前に選んだ言語があれば、その言語のボタンを強調しておく
+          highlightCurrent={languageChooser === 'change' || readStoredLanguage() !== null}
           dismissible={languageChooser === 'change'}
           onSelect={handleLanguageChange}
           onClose={() => setLanguageChooser(null)}
