@@ -1520,6 +1520,7 @@ export default function App() {
           condiments={condiments}
           userId={currentUser?.id}
           editingCondiment={editingCondiment}
+          matchCandidates={rawCondiments}
         />
       )}
 

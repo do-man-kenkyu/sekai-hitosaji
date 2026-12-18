@@ -44,6 +44,45 @@ async function getModelUrls(): Promise<string[]> {
   return modelUrls;
 }
 
+/**
+ * Gemini に依頼して、返ってきた JSON を返す（使えるモデルを順に試す）。失敗したら null。
+ * parts には文章（{ text }）や画像（{ inline_data: { mime_type, data } }）を入れる。
+ * isValid で中身を確かめ、形がおかしければ次のモデルを試す。
+ */
+export async function geminiGenerateJSON<T>(parts: unknown[], isValid: (v: unknown) => v is T): Promise<T | null> {
+  if (!geminiAvailable()) return null;
+  let urls: string[];
+  try {
+    urls = await getModelUrls();
+  } catch {
+    return null;
+  }
+  for (const url of urls) {
+    try {
+      const generationConfig: Record<string, unknown> = { temperature: 0, responseMimeType: 'application/json' };
+      // 2.5 系は「思考」に出力枠を使って途中で切れることがあるので、思考をオフにする
+      if (/2\.5/.test(url)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig }),
+      });
+      if (!res.ok) continue; // 枠切れ（429）などは次のモデルへ
+      const data = await res.json();
+      const raw = (data.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('');
+      const parsed: unknown = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+      if (isValid(parsed)) {
+        // うまくいったモデルを先頭に回す
+        modelUrls = [url, ...(modelUrls ?? []).filter(u => u !== url)];
+        return parsed;
+      }
+    } catch {
+      // 形式がおかしい・通信エラーなどは次のモデルへ
+    }
+  }
+  return null;
+}
+
 /** texts をまとめて targetLang に訳す。件数・順番がそろった配列を返す。失敗したら null */
 async function translateBatchOnce(texts: string[], targetLang: string): Promise<string[] | null> {
   const target = LANGUAGE_NAMES[targetLang] ?? targetLang;
@@ -54,32 +93,9 @@ async function translateBatchOnce(texts: string[], targetLang: string): Promise<
     `If a string is already in ${target}, return it unchanged. ` +
     `Return ONLY a JSON array of strings with exactly ${texts.length} items, in the same order.\n\n` +
     JSON.stringify(texts);
-
-  const urls = await getModelUrls();
-  for (const url of urls) {
-    try {
-      const generationConfig: Record<string, unknown> = { temperature: 0, responseMimeType: 'application/json' };
-      // 2.5 系は「思考」に出力枠を使って途中で切れることがあるので、思考をオフにする
-      if (/2\.5/.test(url)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig }),
-      });
-      if (!res.ok) continue; // 枠切れ（429）などは次のモデルへ
-      const data = await res.json();
-      const raw = (data.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('');
-      const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
-      if (Array.isArray(parsed) && parsed.length === texts.length && parsed.every(x => typeof x === 'string' && x.trim())) {
-        // うまくいったモデルを先頭に回す
-        modelUrls = [url, ...(modelUrls ?? []).filter(u => u !== url)];
-        return parsed;
-      }
-    } catch {
-      // 形式がおかしい・通信エラーなどは次のモデルへ
-    }
-  }
-  return null;
+  return geminiGenerateJSON([{ text: prompt }], (v): v is string[] =>
+    Array.isArray(v) && v.length === texts.length && v.every(x => typeof x === 'string' && x.trim() !== '')
+  );
 }
 
 // 同じ瞬間に頼まれた分を言語ごとにまとめて送る
