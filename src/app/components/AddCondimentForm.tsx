@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
-import { X, Search, Image, Plus, Star, Repeat, ChevronDown, Loader2 } from 'lucide-react';
+import { X, Search, Image, Plus, Star, Repeat, ChevronDown, Loader2, Sparkles, Check } from 'lucide-react';
 import { TasteProfile, PurchaseLocation, PREFECTURES, Condiment } from '../types';
 import { TASTE_KEYS, TASTE_MIN, TASTE_MAX, normalizeTaste } from '../utils/taste';
 import { TasteRadarChart } from './TasteRadarChart';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/translations';
 import { uploadCondimentImage } from '../../lib/storage';
+import { matchCondimentPhoto, photoMatchAvailable, PhotoMatchCandidate } from '../../lib/photoMatch';
 
 interface AddCondimentFormProps {
   onAdd: (condiment: {
@@ -25,6 +26,8 @@ interface AddCondimentFormProps {
   condiments: Condiment[];
   userId?: string;
   editingCondiment?: Condiment | null;
+  // 写真から「同じ調味料」を探すための、投稿済みの調味料（翻訳前の元の名前）
+  matchCandidates?: Condiment[];
 }
 
 const purchaseLocations: PurchaseLocation[] = [
@@ -49,9 +52,61 @@ const categories = [
   'その他'
 ];
 
-export function AddCondimentForm({ onAdd, onClose, language, condiments, userId, editingCondiment }: AddCondimentFormProps) {
+export function AddCondimentForm({ onAdd, onClose, language, condiments, userId, editingCondiment, matchCandidates = [] }: AddCondimentFormProps) {
   const isEditing = !!editingCondiment;
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  // ===== 写真から同じ調味料を探す =====
+  // 投稿済みの調味料を名前ごとに1つにまとめた候補（カードのまとめ方と同じく、空白・全角半角の違いは無視）
+  const photoCandidates = useMemo<PhotoMatchCandidate[]>(() => {
+    const groups = new Map<string, Condiment[]>();
+    matchCandidates.forEach(c => {
+      const key = c.name.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+      if (!key) return;
+      groups.set(key, [...(groups.get(key) ?? []), c]);
+    });
+    return [...groups.values()].map(posts => {
+      // いちばん多く使われている書き方の名前を代表にする
+      const counts = new Map<string, number>();
+      posts.forEach(p => counts.set(p.name.trim(), (counts.get(p.name.trim()) ?? 0) + 1));
+      const name = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      const latest = [...posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+      return { name, category: latest.category, origin: latest.origin };
+    });
+  }, [matchCandidates]);
+
+  type PhotoCheck =
+    | { status: 'idle' }
+    | { status: 'checking' }
+    | { status: 'match'; candidate: PhotoMatchCandidate }
+    | { status: 'detected'; name: string }
+    | { status: 'applied'; name: string };
+  const [photoCheck, setPhotoCheck] = useState<PhotoCheck>({ status: 'idle' });
+
+  const runPhotoCheck = async (file: File) => {
+    // 編集中や、Gemini が使えないときは判定しない
+    if (isEditing || !photoMatchAvailable() || photoCandidates.length === 0) return;
+    setPhotoCheck({ status: 'checking' });
+    const result = await matchCondimentPhoto(file, photoCandidates);
+    if (result?.match) {
+      setPhotoCheck({ status: 'match', candidate: result.match });
+    } else if (result?.detectedName) {
+      setPhotoCheck({ status: 'detected', name: result.detectedName });
+    } else {
+      setPhotoCheck({ status: 'idle' });
+    }
+  };
+
+  // 「同じ調味料として投稿する」：名前・カテゴリ・産地を投稿済みのものにそろえる（カードにまとまる）
+  const applyPhotoMatch = (c: PhotoMatchCandidate) => {
+    setFormData(prev => ({
+      ...prev,
+      name: c.name,
+      category: categories.includes(c.category) ? c.category : prev.category,
+      origin: c.origin || prev.origin,
+    }));
+    setPhotoCheck({ status: 'applied', name: c.name });
+  };
   const [formData, setFormData] = useState({
     name: editingCondiment?.name ?? '',
     category: editingCondiment?.category ?? categories[0],
@@ -147,6 +202,8 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
   const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    // 写真のアップロードと並行して、同じ調味料が投稿済みかを調べる
+    runPhotoCheck(file);
     if (userId) {
       setUploadingImage(true);
       try {
@@ -216,6 +273,104 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
               <>Fill in every <Required /> item to post. <Optional /> items can be left blank.</>
             )}
           </p>
+
+          {/* 写真を先に選ぶと、投稿済みの同じ調味料を提案できるので、いちばん上に置く */}
+          <div>
+            <label className="block text-sm font-medium mb-1">{t(language, 'condimentImageLabel').replace(/（必須）|\s*\(Required\)/, '')}<Required /></label>
+            {formData.imageUrl && (
+              <div className="mb-2 relative">
+                <img
+                  src={formData.imageUrl}
+                  alt={t(language, 'condimentImage')}
+                  className="w-full h-48 object-cover rounded"
+                />
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, imageUrl: '' })}
+                  className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            )}
+
+            <label className="cursor-pointer block">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageFileUpload}
+                className="hidden"
+              />
+              <div className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors">
+                {uploadingImage ? <Loader2 size={16} className="animate-spin" /> : <Image size={16} />}
+                {uploadingImage ? 'アップロード中...' : t(language, 'uploadImage')}
+              </div>
+            </label>
+                      {/* 写真から、投稿済みの同じ調味料を提案する */}
+            {photoCheck.status === 'checking' && (
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-[#7c4a1e]">
+                <Loader2 size={14} className="animate-spin" />
+                {language === 'ja' ? '写真から、同じ調味料が投稿されていないか調べています…' : 'Checking whether this condiment has already been posted…'}
+              </p>
+            )}
+            {photoCheck.status === 'match' && (
+              <div className="mt-2 rounded-lg border-2 border-[#c17f3a] bg-[#fdf5ea] p-3">
+                <p className="flex items-start gap-1.5 text-sm text-[#3d1f00]">
+                  <Sparkles size={16} className="mt-0.5 flex-shrink-0 text-[#c17f3a]" />
+                  <span>
+                    {language === 'ja'
+                      ? <>この写真は、すでに投稿されている<strong>「{photoCheck.candidate.name}」</strong>と同じ調味料のようです。</>
+                      : <>This looks like <strong>"{photoCheck.candidate.name}"</strong>, which has already been posted.</>}
+                  </span>
+                </p>
+                <p className="mt-1 text-xs text-[#7c4a1e]">
+                  {language === 'ja'
+                    ? '同じ調味料として投稿すると、評価や味覚がほかの人の投稿とまとめて平均されます。'
+                    : 'If you post it as the same condiment, your ratings are averaged together with the other posts.'}
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => applyPhotoMatch(photoCheck.candidate)}
+                    className="flex-1 px-3 py-2 rounded bg-[#7c4a1e] text-white text-sm font-bold hover:bg-[#3d1f00]"
+                  >
+                    {language === 'ja' ? '同じ調味料として投稿する' : 'Post as the same condiment'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPhotoCheck({ status: 'idle' })}
+                    className="px-3 py-2 rounded border border-[#c17f3a] text-[#7c4a1e] text-sm hover:bg-white"
+                  >
+                    {language === 'ja' ? '別の調味料です' : "It's different"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {photoCheck.status === 'detected' && !formData.name.trim() && (
+              <div className="mt-2 rounded-lg border border-[#e2d5c0] bg-[#fdf5ea] p-3 text-sm text-[#3d1f00]">
+                <p>
+                  {language === 'ja' ? '写真から読み取った名前：' : 'Name read from the photo: '}
+                  <strong>{photoCheck.name}</strong>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { setFormData(prev => ({ ...prev, name: photoCheck.name })); setPhotoCheck({ status: 'idle' }); }}
+                  className="mt-2 px-3 py-1.5 rounded border border-[#c17f3a] text-[#7c4a1e] text-xs font-bold hover:bg-white"
+                >
+                  {language === 'ja' ? 'この名前を調味料名に入れる' : 'Use this name'}
+                </button>
+              </div>
+            )}
+            {photoCheck.status === 'applied' && (
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-green-700">
+                <Check size={14} />
+                {language === 'ja'
+                  ? `「${photoCheck.name}」として入力しました。同じ調味料のカードにまとめて表示されます。`
+                  : `Filled in as "${photoCheck.name}". It will be shown together with the other posts.`}
+              </p>
+            )}
+          </div>
+
           <div>
             <label className="block text-sm font-medium mb-1">{t(language, 'condimentName')}<Required /></label>
             <input
@@ -518,39 +673,6 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 </div>
               </div>
             )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'condimentImageLabel').replace(/（必須）|\s*\(Required\)/, '')}<Required /></label>
-            {formData.imageUrl && (
-              <div className="mb-2 relative">
-                <img
-                  src={formData.imageUrl}
-                  alt={t(language, 'condimentImage')}
-                  className="w-full h-48 object-cover rounded"
-                />
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, imageUrl: '' })}
-                  className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-
-            <label className="cursor-pointer block">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageFileUpload}
-                className="hidden"
-              />
-              <div className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors">
-                {uploadingImage ? <Loader2 size={16} className="animate-spin" /> : <Image size={16} />}
-                {uploadingImage ? 'アップロード中...' : t(language, 'uploadImage')}
-              </div>
-            </label>
           </div>
 
           <div>
