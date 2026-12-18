@@ -64,7 +64,7 @@ async function getCandidateUrls(): Promise<string[]> {
 
 const TASTE_LABELS: Record<string, string> = {
   sweetness: '甘味', sourness: '酸味', bitterness: '苦味',
-  umami: '旨味', saltiness: '塩味', richness: '濃厚さ', aroma: '香り',
+  umami: '旨味', saltiness: '塩味', spiciness: '辛み', richness: '濃厚さ', aroma: '香り',
 };
 
 const suggestedQuestions = {

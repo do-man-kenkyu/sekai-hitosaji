@@ -1,6 +1,7 @@
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { TasteProfile } from '../types';
 import { Language, t } from '../i18n/translations';
+import { TASTE_KEYS, normalizeTaste } from '../utils/taste';
 
 interface TasteRadarChartProps {
   tasteProfile: TasteProfile;
@@ -9,15 +10,9 @@ interface TasteRadarChartProps {
 }
 
 export function TasteRadarChart({ tasteProfile, size = 'medium', language = 'ja' }: TasteRadarChartProps) {
-  const data = [
-    { id: 'sweetness', taste: t(language, 'sweetness'), value: tasteProfile.sweetness },
-    { id: 'sourness', taste: t(language, 'sourness'), value: tasteProfile.sourness },
-    { id: 'bitterness', taste: t(language, 'bitterness'), value: tasteProfile.bitterness },
-    { id: 'umami', taste: t(language, 'umami'), value: tasteProfile.umami },
-    { id: 'saltiness', taste: t(language, 'saltiness'), value: tasteProfile.saltiness },
-    { id: 'richness', taste: t(language, 'richness'), value: tasteProfile.richness },
-    { id: 'aroma', taste: t(language, 'aroma'), value: tasteProfile.aroma }
-  ];
+  // 値は 1〜5 にそろえる（0 や欠けた項目でグラフが中心につぶれないように）
+  const tp = normalizeTaste(tasteProfile);
+  const data = TASTE_KEYS.map(key => ({ id: key, taste: t(language, key), value: Math.round(tp[key] * 10) / 10 }));
 
   const sizeMap = {
     small: 150,

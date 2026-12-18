@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { Condiment, TasteProfile, User } from '../app/types';
+import { normalizeTaste } from '../app/utils/taste';
 import { calculateAge } from '../app/utils/age';
 
 // ===== ユーザー =====
@@ -41,7 +42,8 @@ function rowToCondiment(row: any): Condiment {
     pairingCondiments: row.pairing_condiments ?? [],
     repeatRating: row.repeat_rating,
     purchaseLocation: row.purchase_location,
-    tasteProfile: row.taste_profile as TasteProfile,
+    // 以前の投稿は「辛み」が無い・0 の項目がある。表示用に 1〜5 にそろえる
+    tasteProfile: normalizeTaste(row.taste_profile),
     imageUrl: row.image_url,
     postedBy: {
       userId: row.user_id,
