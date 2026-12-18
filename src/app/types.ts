@@ -88,6 +88,8 @@ export interface Condiment {
     tasteBadges: TasteBadge[];
   };
   createdAt: string;
+  // 表示用：別名（condimentAliases.ts）で投稿されたため、名前を代表の名前にそろえた投稿
+  isAlias?: boolean;
 }
 
 export interface AggregatedCondiment {

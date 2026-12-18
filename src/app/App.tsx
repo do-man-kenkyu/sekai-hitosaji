@@ -25,6 +25,7 @@ import { loadChatHistory, saveChatHistory, clearChatHistory } from './chatHistor
 import { useIdleLogout, markActivity, clearActivity } from './idleLogout';
 import { CategoryIllustration } from './components/CategoryIllustration';
 import { LanguageChooser } from './components/LanguageChooser';
+import { canonicalName } from './condimentAliases';
 import { withBase } from './assetPath';
 import { TranslatedFields, translationKey, translateCondiment, condimentNeedsTranslation, loadTranslationCache, saveTranslationCache } from './condimentTranslation';
 import { Condiment, User, AggregatedCondiment, ChatMessage } from './types';
@@ -82,6 +83,15 @@ export default function App() {
   // rawCondiments は DB から読んだままの日本語データ（保存・編集はこちらを使う）。
   // 画面表示用の condiments は、選択中の言語の翻訳を上に重ねたもの（下の useMemo）。
   const [rawCondiments, setCondiments] = useState<Condiment[]>([]);
+  // 表示用：同じ調味料の別名（「どろ」「Doro sauce」など）を代表の名前にそろえたもの。
+  // 投稿そのものは書き換えない（編集画面は rawCondiments の元の名前を使う）
+  const namedCondiments = useMemo(
+    () => rawCondiments.map(c => {
+      const name = canonicalName(c.name);
+      return name === c.name ? c : { ...c, name, isAlias: true };
+    }),
+    [rawCondiments]
+  );
   const [condimentTranslations, setCondimentTranslations] = useState<Record<string, TranslatedFields>>(loadTranslationCache);
   // 一部の項目だけ訳せた投稿（表示はするが、端末には保存せず、あとで訳し直す）
   const [partialTranslations, setPartialTranslations] = useState<Record<string, TranslatedFields>>({});
@@ -144,10 +154,10 @@ export default function App() {
   // 言語の切り替え時だけでなく、ページを開き直したとき（保存済みの言語が英語）や
   // 新しい投稿・編集が入ったときにも動く。
   useEffect(() => {
-    if (rawCondiments.length === 0) return;
+    if (namedCondiments.length === 0) return;
     let cancelled = false;
 
-    const targets = rawCondiments.filter(
+    const targets = namedCondiments.filter(
       c => condimentNeedsTranslation(c, language)
         && condimentTranslations[translationKey(c, language)] === undefined
     );
@@ -182,16 +192,16 @@ export default function App() {
 
     return () => { cancelled = true; if (retryTimer) clearTimeout(retryTimer); };
     // condimentTranslations は意図的に依存に入れない（訳すたびに再実行されるため）
-  }, [language, rawCondiments, translationRetry]);
+  }, [language, namedCondiments, translationRetry]);
 
   // 画面表示用のデータ。訳が無いもの（翻訳中・失敗）は日本語のまま表示する。
   const condiments = useMemo(() => {
-    return rawCondiments.map(c => {
+    return namedCondiments.map(c => {
       const key = translationKey(c, language);
       const tr = condimentTranslations[key] ?? partialTranslations[key];
       return tr ? { ...c, ...tr } : c;
     });
-  }, [rawCondiments, condimentTranslations, partialTranslations, language]);
+  }, [namedCondiments, condimentTranslations, partialTranslations, language]);
 
   useEffect(() => {
     // Supabase 認証セッション監視
@@ -1520,7 +1530,7 @@ export default function App() {
           condiments={condiments}
           userId={currentUser?.id}
           editingCondiment={editingCondiment}
-          matchCandidates={rawCondiments}
+          matchCandidates={namedCondiments}
         />
       )}
 
