@@ -110,6 +110,7 @@ export const translations = {
     bitterness: '苦味',
     umami: '旨味',
     saltiness: '塩味',
+    spiciness: '辛み',
     richness: '濃厚さ',
     aroma: '香り',
 
@@ -425,6 +426,7 @@ export const translations = {
     bitterness: 'Bitterness',
     umami: 'Umami',
     saltiness: 'Saltiness',
+    spiciness: 'Spiciness',
     richness: 'Richness',
     aroma: 'Aroma',
 

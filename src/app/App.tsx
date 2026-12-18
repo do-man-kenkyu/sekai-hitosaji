@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Search, User as UserIcon, Shield, MessageCircle, Home, Grid, TrendingUp, MapPin, Users, Sparkles, Trophy, Menu, X as XIcon, Star, ChevronLeft, Mail, ScrollText, ShieldCheck, ShoppingBag, Utensils } from 'lucide-react';
+import { Plus, Search, User as UserIcon, Shield, MessageCircle, Home, Grid, TrendingUp, MapPin, Users, Sparkles, Trophy, Menu, X as XIcon, Star, ChevronLeft, Mail, ScrollText, ShieldCheck, ShoppingBag, Utensils, Globe } from 'lucide-react';
 import { CondimentCard } from './components/CondimentCard';
 import { AddCondimentForm } from './components/AddCondimentForm';
 import { CondimentReviews } from './components/CondimentReviews';
@@ -24,6 +24,7 @@ import { logSearch } from './searchLog';
 import { loadChatHistory, saveChatHistory, clearChatHistory } from './chatHistory';
 import { useIdleLogout, markActivity, clearActivity } from './idleLogout';
 import { CategoryIllustration } from './components/CategoryIllustration';
+import { LanguageChooser } from './components/LanguageChooser';
 import { withBase } from './assetPath';
 import { TranslatedFields, translationKey, translateCondiment, condimentNeedsTranslation, loadTranslationCache, saveTranslationCache } from './condimentTranslation';
 import { Condiment, User, AggregatedCondiment, ChatMessage } from './types';
@@ -45,8 +46,20 @@ const LANGUAGE_OPTIONS: { value: Language; label: string; enabled: boolean }[] =
   { value: 'vi', label: '🇻🇳 Tiếng Việt', enabled: false },
 ];
 
+// 端末に保存してある言語（初めての人は null）
+function readStoredLanguage(): Language | null {
+  try {
+    const v = localStorage.getItem('language');
+    return v === 'ja' || v === 'en' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
-  const [language, setLanguage] = useState<Language>('ja');
+  const [language, setLanguage] = useState<Language>(() => readStoredLanguage() ?? 'ja');
+  // 初めて来た人には、使う言語を選んでもらうまで言語選択画面を出す
+  const [languageChooser, setLanguageChooser] = useState<'first' | 'change' | null>(() => (readStoredLanguage() ? null : 'first'));
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [showUserRegistration, setShowUserRegistration] = useState(false);
@@ -110,7 +123,12 @@ export default function App() {
   const handleLanguageChange = (lang: Language) => {
     setTranslationRetry(0);
     setLanguage(lang);
-    localStorage.setItem('language', lang);
+    setLanguageChooser(null);
+    try {
+      localStorage.setItem('language', lang);
+    } catch {
+      // 保存できない環境（プライベートモードなど）でも、表示の切り替えはできる
+    }
   };
 
   // 選択中の言語と違う言語で書かれた投稿を翻訳する（日本語表示なら英語の投稿を日本語に、など）。
@@ -168,11 +186,6 @@ export default function App() {
   }, [rawCondiments, condimentTranslations, partialTranslations, language]);
 
   useEffect(() => {
-    const storedLang = localStorage.getItem('language') as Language;
-    if (storedLang && (storedLang === 'ja' || storedLang === 'en')) {
-      setLanguage(storedLang);
-    }
-
     // Supabase 認証セッション監視
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.user) {
@@ -849,6 +862,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#faf7f2]">
+      {languageChooser && (
+        <LanguageChooser
+          current={language}
+          dismissible={languageChooser === 'change'}
+          onSelect={handleLanguageChange}
+          onClose={() => setLanguageChooser(null)}
+        />
+      )}
       <div className="min-h-screen relative pb-32 sm:pb-0 bg-[#faf7f2] transition-all duration-300 max-w-7xl mx-auto">
       {/* 無操作で自動ログアウトしたことを知らせる帯 */}
       {idleLoggedOut && (
@@ -871,15 +892,21 @@ export default function App() {
             <p className="text-[10px] text-[#a07850] tracking-widest hidden sm:block">Spices from the World</p>
           </div>
           <div className="flex items-center gap-2">
-            <select
-              value={language}
-              onChange={(e) => handleLanguageChange(e.target.value as Language)}
-              className="px-2 py-1 text-xs bg-[#ede4d3] text-[#7c4a1e] border-none rounded-lg focus:outline-none focus:ring-1 focus:ring-[#c17f3a] cursor-pointer"
+            {/* 言語の切り替え。日本語が読めない人にも分かるよう「Language」と書き、押すと言語選択画面を開く */}
+            <button
+              type="button"
+              onClick={() => setLanguageChooser('change')}
+              className="flex items-center gap-1.5 px-3 py-2 bg-[#ede4d3] text-[#3d1f00] rounded-xl hover:bg-[#e2d5c0] transition-colors focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              aria-label="Language / 言語"
             >
-              {LANGUAGE_OPTIONS.filter(o => o.enabled).map(o => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
+              <Globe size={18} className="text-[#7c4a1e] flex-shrink-0" />
+              <span className="flex flex-col items-start leading-tight">
+                <span className="text-[9px] font-bold tracking-wider text-[#a07850]">LANGUAGE</span>
+                <span className="text-xs font-bold whitespace-nowrap">
+                  {LANGUAGE_OPTIONS.find(o => o.value === language)?.label.replace(/^\S+\s/, '') ?? language}
+                </span>
+              </span>
+            </button>
             {isAdmin(currentUser) && (
               <button
                 onClick={() => {

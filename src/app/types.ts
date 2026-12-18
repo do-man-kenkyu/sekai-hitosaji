@@ -48,14 +48,16 @@ export interface User {
   tasteBadges: TasteBadge[];
 }
 
+// 各項目 1〜5（utils/taste.ts の normalizeTaste で範囲をそろえる）
 export interface TasteProfile {
-  sweetness: number;   // 甘味 0-5
-  sourness: number;    // 酸味 0-5
-  bitterness: number;  // 苦味 0-5
-  umami: number;       // 旨味 0-5
-  saltiness: number;   // 塩味 0-5
-  richness: number;    // 濃厚さ 0-5
-  aroma: number;       // 香り 0-5
+  sweetness: number;   // 甘味
+  sourness: number;    // 酸味
+  bitterness: number;  // 苦味
+  umami: number;       // 旨味
+  saltiness: number;   // 塩味
+  spiciness: number;   // 辛み（後から追加。以前の投稿は 1 として扱う）
+  richness: number;    // 濃厚さ
+  aroma: number;       // 香り
 }
 
 export type PurchaseLocation =

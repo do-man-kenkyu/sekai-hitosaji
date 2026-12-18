@@ -181,13 +181,13 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
     const [latest, likeCounts] = await Promise.all([fetchCondiments(), fetchAllLikeCounts()]);
     const rows: (string | number | null)[][] = [
       ['投稿日時', '調味料名', 'カテゴリ', '産地', 'リピート評価', 'いいね数', '購入場所',
-        '甘味', '酸味', '苦味', '旨味', '塩味', '濃厚さ', '香り',
+        '甘味', '酸味', '苦味', '旨味', '塩味', '辛み', '濃厚さ', '香り',
         'おすすめ料理', '投稿者', '投稿者ID', '説明'],
       ...latest.map(c => [
         formatDateTime(c.createdAt), c.name, c.category, c.origin,
         c.repeatRating, likeCounts[c.id] ?? 0, c.purchaseLocation,
         c.tasteProfile.sweetness, c.tasteProfile.sourness, c.tasteProfile.bitterness,
-        c.tasteProfile.umami, c.tasteProfile.saltiness, c.tasteProfile.richness, c.tasteProfile.aroma,
+        c.tasteProfile.umami, c.tasteProfile.saltiness, c.tasteProfile.spiciness, c.tasteProfile.richness, c.tasteProfile.aroma,
         c.recommendedDishes.join('・'), c.postedBy.nickname, c.postedBy.userId, c.description,
       ]),
     ];

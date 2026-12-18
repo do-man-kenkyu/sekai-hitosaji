@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { X, Search, Image, Plus, Star, Repeat, ChevronDown, Loader2 } from 'lucide-react';
 import { TasteProfile, PurchaseLocation, PREFECTURES, Condiment } from '../types';
+import { TASTE_KEYS, TASTE_MIN, TASTE_MAX, normalizeTaste } from '../utils/taste';
 import { TasteRadarChart } from './TasteRadarChart';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/translations';
 import { uploadCondimentImage } from '../../lib/storage';
@@ -61,15 +62,8 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     repeatRating: editingCondiment?.repeatRating ?? 3,
     purchaseLocation: (editingCondiment?.purchaseLocation ?? 'スーパー') as PurchaseLocation
   });
-  const [tasteProfile, setTasteProfile] = useState<TasteProfile>(editingCondiment?.tasteProfile ?? {
-    sweetness: 0,
-    sourness: 0,
-    bitterness: 0,
-    umami: 0,
-    saltiness: 0,
-    richness: 0,
-    aroma: 0
-  });
+  // 新規は全項目 1 から。編集時は以前の投稿（辛み無し・0 あり）も 1〜5 にそろえる
+  const [tasteProfile, setTasteProfile] = useState<TasteProfile>(normalizeTaste(editingCondiment?.tasteProfile));
   const [recommendedDishes, setRecommendedDishes] = useState<string[]>(editingCondiment?.recommendedDishes ?? []);
   const [newDish, setNewDish] = useState('');
   // 必須項目が足りないときの案内。以前は条件を満たさないと何も起きず、
@@ -103,7 +97,6 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     // 足りない項目があれば、どれが足りないかを具体的に伝える
     const missing: string[] = [];
     if (!formData.name) missing.push(t(language, 'condimentName'));
-    if (!formData.description) missing.push(t(language, 'description'));
     if (!formData.origin) missing.push(t(language, 'origin'));
     if (!formData.imageUrl) missing.push(t(language, 'condimentImage'));
     if (finalDishes.length === 0) missing.push(t(language, 'recommendedDishesLabel'));
@@ -229,9 +222,12 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">{t(language, 'condimentDescription')} *</label>
+            {/* 説明は任意（必須はおすすめ料理） */}
+            <label className="block text-sm font-medium mb-1">
+              {t(language, 'condimentDescription')}
+              <span className="ml-1 text-xs font-normal text-gray-400">{language === 'ja' ? '（任意）' : '(optional)'}</span>
+            </label>
             <textarea
-              required
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}
@@ -292,105 +288,24 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
 
           <div>
             <label className="block text-sm font-medium mb-2">{t(language, 'tasteProfileLabel')} *</label>
+            {/* 各項目 1〜5。0 があるとグラフが中心につぶれるので最小は 1 */}
             <div className="space-y-3 mb-4">
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'sweetness')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.sweetness}</span>
+              {TASTE_KEYS.map(key => (
+                <div key={key}>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-sm">{t(language, key)}</span>
+                    <span className="text-sm text-gray-600">{tasteProfile[key]}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={TASTE_MIN}
+                    max={TASTE_MAX}
+                    value={tasteProfile[key]}
+                    onChange={(e) => setTasteProfile({ ...tasteProfile, [key]: parseInt(e.target.value) })}
+                    className="w-full"
+                  />
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.sweetness}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, sweetness: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'sourness')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.sourness}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.sourness}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, sourness: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'bitterness')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.bitterness}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.bitterness}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, bitterness: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'umami')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.umami}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.umami}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, umami: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'saltiness')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.saltiness}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.saltiness}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, saltiness: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'richness')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.richness}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.richness}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, richness: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm">{t(language, 'aroma')}</span>
-                  <span className="text-sm text-gray-600">{tasteProfile.aroma}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="5"
-                  value={tasteProfile.aroma}
-                  onChange={(e) => setTasteProfile({ ...tasteProfile, aroma: parseInt(e.target.value) })}
-                  className="w-full"
-                />
-              </div>
+              ))}
             </div>
             <div className="bg-gray-50 p-3 rounded">
               <TasteRadarChart tasteProfile={tasteProfile} size="small" language={language} />

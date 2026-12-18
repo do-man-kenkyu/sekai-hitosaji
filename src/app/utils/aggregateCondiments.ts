@@ -1,10 +1,12 @@
 import { Condiment, AggregatedCondiment, TasteProfile } from '../types';
+import { TASTE_KEYS, normalizeTaste } from './taste';
 
 export function aggregateCondiments(condiments: Condiment[]): AggregatedCondiment[] {
   const grouped = new Map<string, Condiment[]>();
 
   condiments.forEach(condiment => {
-    const key = condiment.name.toLowerCase().trim();
+    // 全角・半角や空白の違い（「Doro sauce」と「Doro sauce 」など）は同じ調味料として扱う
+    const key = condiment.name.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
     if (!grouped.has(key)) {
       grouped.set(key, []);
     }
@@ -17,29 +19,25 @@ export function aggregateCondiments(condiments: Condiment[]): AggregatedCondimen
     const totalRepeatRating = posts.reduce((sum, p) => sum + (p.repeatRating || 0), 0);
     const averageRepeatRating = totalRepeatRating / posts.length;
 
-    const avgTaste: TasteProfile = {
-      sweetness: posts.reduce((sum, p) => sum + (p.tasteProfile?.sweetness || 0), 0) / posts.length,
-      sourness: posts.reduce((sum, p) => sum + (p.tasteProfile?.sourness || 0), 0) / posts.length,
-      bitterness: posts.reduce((sum, p) => sum + (p.tasteProfile?.bitterness || 0), 0) / posts.length,
-      umami: posts.reduce((sum, p) => sum + (p.tasteProfile?.umami || 0), 0) / posts.length,
-      saltiness: posts.reduce((sum, p) => sum + (p.tasteProfile?.saltiness || 0), 0) / posts.length,
-      richness: posts.reduce((sum, p) => sum + (p.tasteProfile?.richness || 0), 0) / posts.length,
-      aroma: posts.reduce((sum, p) => sum + (p.tasteProfile?.aroma || 0), 0) / posts.length
-    };
+    // 同じ調味料のすべての投稿の平均（各項目 1〜5 にそろえてから平均する）
+    const normalized = posts.map(p => normalizeTaste(p.tasteProfile));
+    const avgTaste = Object.fromEntries(
+      TASTE_KEYS.map(k => [k, normalized.reduce((sum, tp) => sum + tp[k], 0) / posts.length])
+    ) as unknown as TasteProfile;
 
     const sortedPosts = [...posts].sort((a, b) =>
       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
     aggregated.push({
-      name: posts[0].name,
+      name: posts[0].name.trim(),
       category: posts[0].category,
       origin: posts[0].origin,
       averageRepeatRating,
       postCount: posts.length,
       posts: sortedPosts,
       averageTasteProfile: avgTaste,
-      representativeImage: posts.find(p => p.imageUrl)?.imageUrl || ''
+      representativeImage: sortedPosts.find(p => p.imageUrl)?.imageUrl || ''
     });
   });
 

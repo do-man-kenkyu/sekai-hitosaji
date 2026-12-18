@@ -33,12 +33,13 @@ export function CondimentDetail({ condiment, onClose, language, onToggleLike, on
     bitterness: t(language, 'bitterness'),
     umami: t(language, 'umami'),
     saltiness: t(language, 'saltiness'),
+    spiciness: t(language, 'spiciness'),
     richness: t(language, 'richness'),
     aroma: t(language, 'aroma'),
   };
 
   const topTastes = Object.entries(condiment.tasteProfile)
-    .filter(([, v]) => v > 0)
+    .filter(([, v]) => v > 1)
     .sort(([, a], [, b]) => b - a)
     .slice(0, 3);
 
