@@ -1061,7 +1061,8 @@ export default function App() {
         )}
       </div>
 
-      <main className="px-4 py-4 sm:px-8 sm:py-6 bg-[#faf7f2]">
+      {/* スマホでは下のメニューに隠れないよう、下に余白をとる */}
+      <main className="px-4 pt-4 pb-36 sm:px-8 sm:py-6 bg-[#faf7f2]">
 
         {activeTab === 'home' && !committedSearch && (
           <div className="mb-8">
@@ -1452,59 +1453,31 @@ export default function App() {
         </div>
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 bg-[#faf7f2] border-t border-[#e2d5c0] z-40 safe-area-bottom sm:hidden">
-        <div className="flex items-center justify-around max-w-md mx-auto">
+      {/* スマホの下のメニュー。押しやすいよう大きめにし、検索はホーム上部の検索欄に任せて外した。
+          「投稿の場所が分かりにくい」という声があったので、投稿は真ん中の大きな丸いボタンにする */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-[#faf7f2] border-t border-[#e2d5c0] z-40 safe-area-bottom sm:hidden shadow-[0_-2px_10px_rgba(61,31,0,0.08)]">
+        <div className="grid grid-cols-5 items-end max-w-md mx-auto px-1">
           <button
             onClick={() => handleTabChange('home')}
-            className={`flex flex-col items-center gap-1 px-3 py-2.5 transition-colors ${
-              activeTab === 'home' ? 'text-[#3d1f00]' : 'text-[#b09070] hover:text-[#7c4a1e]'
+            className={`flex flex-col items-center gap-1 pt-3 pb-1 transition-colors ${
+              activeTab === 'home' ? 'text-[#3d1f00]' : 'text-[#a07850] hover:text-[#7c4a1e]'
             }`}
           >
-            <Home size={20} />
-            <span className="text-[10px] font-medium">{t(language, 'home')}</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('search')}
-            className={`flex flex-col items-center gap-1 px-3 py-2.5 transition-colors ${
-              activeTab === 'search' ? 'text-[#3d1f00]' : 'text-[#b09070] hover:text-[#7c4a1e]'
-            }`}
-          >
-            <Search size={20} />
-            <span className="text-[10px] font-medium">{t(language, 'searchBtn')}</span>
+            <Home size={24} strokeWidth={activeTab === 'home' ? 2.4 : 2} />
+            <span className="text-[11px] font-bold">{t(language, 'home')}</span>
           </button>
 
           <button
             onClick={() => handleTabChange('trends')}
-            className={`flex flex-col items-center gap-1 px-3 py-2.5 transition-colors ${
-              activeTab === 'trends' ? 'text-[#3d1f00]' : 'text-[#b09070] hover:text-[#7c4a1e]'
+            className={`flex flex-col items-center gap-1 pt-3 pb-1 transition-colors ${
+              activeTab === 'trends' ? 'text-[#3d1f00]' : 'text-[#a07850] hover:text-[#7c4a1e]'
             }`}
           >
-            <TrendingUp size={20} />
-            <span className="text-[10px] font-medium">{t(language, 'trends')}</span>
+            <TrendingUp size={24} strokeWidth={activeTab === 'trends' ? 2.4 : 2} />
+            <span className="text-[11px] font-bold">{t(language, 'trends')}</span>
           </button>
 
-          <button
-            onClick={() => setShowChat(true)}
-            className="flex flex-col items-center gap-1 px-3 py-2.5 text-[#b09070] hover:text-[#7c4a1e] transition-colors"
-          >
-            {/* 以前はアイコン右上に装飾のオレンジ色の点があったが、
-                未読通知があるように見えるため削除した */}
-            <MessageCircle size={20} />
-            <span className="text-[10px] font-medium">{t(language, 'aiChat')}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              if (currentUser) setShowMyPage(true);
-              else setShowLoginModal(true);
-            }}
-            className="flex flex-col items-center gap-1 px-3 py-2.5 text-[#b09070] hover:text-[#7c4a1e] transition-colors"
-          >
-            <UserIcon size={20} />
-            <span className="text-[10px] font-medium">{t(language, 'myPage')}</span>
-          </button>
-
+          {/* 投稿ボタン（いちばん目立たせる） */}
           <button
             onClick={() => {
               if (!currentUser) {
@@ -1514,10 +1487,34 @@ export default function App() {
                 setShowAddForm(true);
               }
             }}
-            className="flex flex-col items-center gap-1 px-3 py-2.5 text-[#b09070] hover:text-[#7c4a1e] transition-colors"
+            className="flex flex-col items-center gap-1 pb-1 -mt-5"
+            aria-label={t(language, 'post')}
           >
-            <Plus size={20} />
-            <span className="text-[10px] font-medium">{t(language, 'postShort')}</span>
+            <span className="w-16 h-16 rounded-full bg-[#7c4a1e] text-white flex items-center justify-center shadow-lg ring-4 ring-[#faf7f2] active:scale-95 transition-transform">
+              <Plus size={32} strokeWidth={2.6} />
+            </span>
+            <span className="text-[11px] font-bold text-[#7c4a1e]">{t(language, 'post')}</span>
+          </button>
+
+          <button
+            onClick={() => setShowChat(true)}
+            className="flex flex-col items-center gap-1 pt-3 pb-1 text-[#a07850] hover:text-[#7c4a1e] transition-colors"
+          >
+            {/* 以前はアイコン右上に装飾のオレンジ色の点があったが、
+                未読通知があるように見えるため削除した */}
+            <MessageCircle size={24} />
+            <span className="text-[11px] font-bold">{t(language, 'aiChat')}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (currentUser) setShowMyPage(true);
+              else setShowLoginModal(true);
+            }}
+            className="flex flex-col items-center gap-1 pt-3 pb-1 text-[#a07850] hover:text-[#7c4a1e] transition-colors"
+          >
+            <UserIcon size={24} />
+            <span className="text-[11px] font-bold">{t(language, 'myPage')}</span>
           </button>
         </div>
       </nav>
