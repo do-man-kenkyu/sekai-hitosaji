@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Trophy, Heart, Star, MapPin, FileText, User, TrendingUp } from 'lucide-react';
+import { Trophy, Heart, Star, MapPin, FileText, User, TrendingUp, Repeat } from 'lucide-react';
 import { fetchAllLikeCounts } from '../../lib/database';
 import { AggregatedCondiment, Condiment } from '../types';
 import { Language, t, CATEGORY_KEYS } from '../i18n/translations';
@@ -14,7 +14,7 @@ interface Props {
 
 const MEDAL = ['🥇', '🥈', '🥉'];
 
-type Tab = 'condiment_posts' | 'condiment' | 'user_posts' | 'user_likes';
+type Tab = 'condiment_posts' | 'condiment_repeat' | 'condiment' | 'user_posts' | 'user_likes';
 type Period = 'all' | '30d';
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -48,6 +48,12 @@ export function RankingPage({ aggregatedCondiments, condiments, language, onView
     .sort((a, b) => b.count - a.count
       || new Date(b.agg.posts[0]?.createdAt || 0).getTime() - new Date(a.agg.posts[0]?.createdAt || 0).getTime());
 
+  // 調味料ランキング（リピートしたいか）：リピート度の平均が高い順。
+  // 同じ平均なら投稿の多い方を上にする（1件だけの 5.0 ばかりが上に並ばないように）
+  const condimentByRepeat = [...aggregatedCondiments]
+    .sort((a, b) => b.averageRepeatRating - a.averageRepeatRating || b.postCount - a.postCount
+      || new Date(b.posts[0]?.createdAt || 0).getTime() - new Date(a.posts[0]?.createdAt || 0).getTime());
+
   // ユーザー集計
   const userStats = condiments.reduce<Record<string, { nickname: string; postCount: number; totalLikes: number }>>((acc, c) => {
     const uid = c.postedBy.userId;
@@ -63,6 +69,7 @@ export function RankingPage({ aggregatedCondiments, condiments, language, onView
 
   const tabs: { key: Tab; label: string; icon: JSX.Element }[] = [
     { key: 'condiment_posts', label: language === 'ja' ? '投稿の多い調味料' : 'Most posted', icon: <TrendingUp size={14} /> },
+    { key: 'condiment_repeat', label: language === 'ja' ? 'リピートしたい' : 'Would buy again', icon: <Repeat size={14} /> },
     { key: 'condiment', label: t(language, 'rankCondimentLikes'), icon: <Heart size={14} /> },
     { key: 'user_posts', label: t(language, 'postCountLabel'), icon: <FileText size={14} /> },
     { key: 'user_likes', label: t(language, 'likesEarned'), icon: <Star size={14} /> },
@@ -86,8 +93,8 @@ export function RankingPage({ aggregatedCondiments, condiments, language, onView
       </div>
 
       {/* Tabs */}
-      {/* スマホでも何のランキングか分かるよう、文字も出す（2列×2段） */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mb-5 bg-[#f5ede0] rounded-xl p-1">
+      {/* スマホでも何のランキングか分かるよう、文字も出す（スマホは3列） */}
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 mb-5 bg-[#f5ede0] rounded-xl p-1">
         {tabs.map(tab => (
           <button
             key={tab.key}
@@ -138,6 +145,28 @@ export function RankingPage({ aggregatedCondiments, condiments, language, onView
                   <div className="flex-shrink-0 flex flex-col items-center gap-0.5 text-[#7c4a1e]">
                     <FileText size={16} />
                     <span className="text-xs font-bold whitespace-nowrap">{count}{language === 'ja' ? '件' : ''}</span>
+                  </div>
+                </CondimentRow>
+              ))}
+            </div>
+          )}
+
+          {/* リピートしたい調味料ランキング */}
+          {activeTab === 'condiment_repeat' && (
+            <div className="space-y-3">
+              <p className="text-xs text-[#a07850]">
+                {language === 'ja'
+                  ? '投稿時の「リピート度（もう一度買いたいか）」の平均が高い順です。同じ平均なら投稿の多い調味料を上にしています'
+                  : 'Sorted by the average "would buy again" rating. Ties are broken by the number of posts'}
+              </p>
+              {condimentByRepeat.length === 0 ? (
+                <p className="text-center text-sm text-[#a07850] py-12">{t(language, 'noData')}</p>
+              ) : condimentByRepeat.map((agg, i) => (
+                <CondimentRow key={agg.name} agg={agg} rank={i} language={language} onClick={() => onViewReviews(agg)}>
+                  <div className="flex-shrink-0 flex flex-col items-center gap-0.5 text-[#7c4a1e]">
+                    <Repeat size={16} className="text-[#c17f3a]" />
+                    <span className="text-xs font-bold">{agg.averageRepeatRating.toFixed(1)}</span>
+                    <span className="text-[10px] text-[#a07850] whitespace-nowrap">{agg.postCount}{language === 'ja' ? '件' : ' posts'}</span>
                   </div>
                 </CondimentRow>
               ))}
