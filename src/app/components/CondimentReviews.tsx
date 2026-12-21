@@ -120,7 +120,8 @@ export function CondimentReviews({ aggregated, onClose, onViewUser, language, cu
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                       <div className="absolute top-2.5 left-2.5">
                         <span className="bg-[#3d1f00]/70 text-[#e8d5b0] text-[10px] px-2 py-0.5 rounded-full backdrop-blur-sm">
-                          #{index + 1}
+                          {/* 一覧は新しい順だが、番号は投稿された順（いちばん早い投稿が #1） */}
+                          #{aggregated.posts.length - index}
                         </span>
                       </div>
                       <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-black/40 backdrop-blur-sm rounded-full px-2 py-1">
