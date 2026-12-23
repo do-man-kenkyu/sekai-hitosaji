@@ -22,7 +22,7 @@ const ADS: Ad[] = [
     description: '厳選された蔵元の本醸造醤油をお届け',
     imageUrl: '/condiments/05_a.jpg',
     linkUrl: '#',
-    bgColor: '#3d1f00',
+    bgColor: '#000000',
   },
   {
     id: 'ad-2',
@@ -31,7 +31,7 @@ const ADS: Ad[] = [
     description: '日本各地の海からとれたこだわりの塩',
     imageUrl: '/condiments/10_a.jpeg',
     linkUrl: '#',
-    bgColor: '#5c3d20',
+    bgColor: '#333333',
   },
   {
     id: 'ad-3',
@@ -40,7 +40,7 @@ const ADS: Ad[] = [
     description: '受賞歴のある逸品をまとめてチェック',
     imageUrl: '/condiments/13_a.jpg',
     linkUrl: '#',
-    bgColor: '#7c4a1e',
+    bgColor: '#1a1a1a',
   },
 ];
 
@@ -67,13 +67,13 @@ export function AdCarousel({ language }: AdCarouselProps) {
   return (
     <div className="mb-6">
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-[10px] font-bold text-[#a07850] tracking-widest uppercase">
+        <span className="text-[10px] font-bold text-[#666666] tracking-widest uppercase">
           {t(language, 'sponsored')}
         </span>
-        <div className="flex-1 h-px bg-[#e2d5c0]" />
+        <div className="flex-1 h-px bg-[#cccccc]" />
       </div>
 
-      <div className="relative rounded-2xl overflow-hidden border border-[#e2d5c0] shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden border border-[#cccccc] shadow-sm">
         <a
           href={ad.linkUrl}
           target="_blank"
@@ -89,7 +89,7 @@ export function AdCarousel({ language }: AdCarouselProps) {
             {/* Text */}
             <div className="flex-1 px-4 py-3 min-w-0">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="px-1.5 py-0.5 bg-white/20 text-white/90 text-[10px] rounded">
+                <span className="px-1.5 py-0.5 bg-white/20 text-white/90 text-[10px] rounded-none">
                   {ad.sponsor}
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function AdCarousel({ language }: AdCarouselProps) {
                 {ad.title}
               </h3>
               <p className="text-white/70 text-xs line-clamp-2">{ad.description}</p>
-              <span className="inline-flex items-center gap-1 text-[#e8d5b0] text-[10px] mt-1.5 group-hover:text-white transition-colors">
+              <span className="inline-flex items-center gap-1 text-[#dddddd] text-[10px] mt-1.5 group-hover:text-white transition-colors">
                 {t(language, 'learnMore')}
                 <ExternalLink size={10} />
               </span>

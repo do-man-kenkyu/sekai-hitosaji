@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { X, User as UserIcon, Mail, MapPin, Calendar, Star, Heart, Bookmark, Trash2, Pencil, Check, LogOut } from 'lucide-react';
+import { X, User as UserIcon, Mail, MapPin, Calendar, Heart, Bookmark, Trash2, Pencil, Check, LogOut } from 'lucide-react';
+import { Asterisk as Star } from './Asterisk';
 import { User, Condiment, TasteBadge, PREFECTURES } from '../types';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/translations';
 import { signOut } from '../../lib/auth';
@@ -51,21 +52,21 @@ function PostCard({ post, onViewCondiment, onToggleLike, onToggleBookmark, isLik
           <img
             src={post.imageUrl}
             alt={post.name}
-            className="w-24 h-24 object-cover rounded cursor-pointer"
+            className="w-24 h-24 object-cover rounded-none cursor-pointer"
             onClick={() => onViewCondiment(post)}
           />
         )}
         <div className="flex-1">
           <div className="flex items-start justify-between mb-1">
-            <h4 className="font-semibold cursor-pointer hover:text-[#7c4a1e]" onClick={() => onViewCondiment(post)}>
+            <h4 className="font-semibold cursor-pointer hover:text-[#1a1a1a]" onClick={() => onViewCondiment(post)}>
               {post.name}
             </h4>
             <div className="flex items-center gap-1 text-sm">
-              <Star size={14} className="text-yellow-500 fill-yellow-500" />
+              <Star size={14} className="text-neutral-900 fill-neutral-900" />
               <span className="font-medium">{post.repeatRating}</span>
             </div>
           </div>
-          <span className="inline-block px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full mb-2">
+          <span className="inline-block px-2 py-0.5 bg-neutral-100 text-neutral-900 text-xs rounded-none mb-2">
             {t(language, CATEGORY_KEYS[post.category])}
           </span>
           <p className="text-xs text-gray-600 line-clamp-2 mb-2">{post.description}</p>
@@ -82,14 +83,14 @@ function PostCard({ post, onViewCondiment, onToggleLike, onToggleBookmark, isLik
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onToggleBookmark(post.id); }}
-              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${isBookmarked ? 'bg-yellow-100 text-yellow-600 hover:bg-yellow-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${isBookmarked ? 'bg-neutral-100 text-neutral-700 hover:bg-neutral-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
             >
-              <Bookmark size={14} className={isBookmarked ? 'fill-yellow-600' : ''} />
+              <Bookmark size={14} className={isBookmarked ? 'fill-neutral-700' : ''} />
             </button>
             {onEditPost && !confirmDelete && (
               <button
                 onClick={(e) => { e.stopPropagation(); onEditPost(post); }}
-                className="flex items-center gap-1 px-2 py-1 rounded text-xs bg-gray-100 text-gray-500 hover:bg-blue-100 hover:text-[#7c4a1e] transition-colors ml-auto"
+                className="flex items-center gap-1 px-2 py-1 rounded-none text-xs bg-gray-100 text-gray-500 hover:bg-neutral-100 hover:text-[#1a1a1a] transition-colors ml-auto"
               >
                 <Pencil size={14} />
                 {language === 'ja' ? '編集' : 'Edit'}
@@ -108,13 +109,13 @@ function PostCard({ post, onViewCondiment, onToggleLike, onToggleBookmark, isLik
                 <span className="text-xs text-gray-500">{language === 'ja' ? '削除しますか？' : 'Delete?'}</span>
                 <button
                   onClick={() => onDeletePost(post.id)}
-                  className="px-2 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600 transition-colors"
+                  className="px-2 py-1 bg-red-500 text-white text-xs rounded-none hover:bg-red-600 transition-colors"
                 >
                   {language === 'ja' ? '削除' : 'Yes'}
                 </button>
                 <button
                   onClick={() => setConfirmDelete(false)}
-                  className="px-2 py-1 bg-gray-200 text-gray-600 text-xs rounded hover:bg-gray-300 transition-colors"
+                  className="px-2 py-1 bg-gray-200 text-gray-600 text-xs rounded-none hover:bg-gray-300 transition-colors"
                 >
                   {language === 'ja' ? 'キャンセル' : 'Cancel'}
                 </button>
@@ -175,7 +176,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
     .slice(0, 5);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-5xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between z-10">
           <div>
@@ -198,7 +199,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
 
         <div className="p-6">
           {/* User Information */}
-          <div className="bg-gradient-to-r from-[#fdf5ea] to-[#f5ede0] rounded-lg p-6 mb-6">
+          <div className="bg-gradient-to-r from-[#f7f7f7] to-[#f2f2f2] rounded-lg p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold flex items-center gap-2">
                 <UserIcon size={20} />
@@ -223,7 +224,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                   <button
                     onClick={handleSave}
                     disabled={!editForm.nickname || !editForm.prefecture || !editForm.city || editForm.tasteBadges.length === 0}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-[#7c4a1e] text-white text-sm rounded-lg hover:bg-[#3d1f00] transition-colors"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-[#1a1a1a] text-white text-sm rounded-lg hover:bg-[#000000] transition-colors"
                   >
                     <Check size={14} />
                     {language === 'ja' ? '保存' : 'Save'}
@@ -268,7 +269,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                   <p className="text-sm text-gray-600 mb-2">{t(language, 'tasteBadges')}</p>
                   <div className="flex flex-wrap gap-2">
                     {user.tasteBadges.map((badge, index) => (
-                      <span key={index} className="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full font-medium">
+                      <span key={index} className="px-3 py-1 bg-neutral-100 text-neutral-900 text-sm rounded-none font-medium">
                         {badge}
                       </span>
                     ))}
@@ -285,7 +286,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                       value={editForm.nickname}
                       onChange={e => setEditForm(f => ({ ...f, nickname: e.target.value }))}
                       maxLength={20}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a] bg-white"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#000000] bg-white"
                     />
                   </div>
                   <div>
@@ -294,7 +295,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                       type="email"
                       value={editForm.email}
                       onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a] bg-white"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#000000] bg-white"
                     />
                   </div>
                   <div>
@@ -310,7 +311,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                     <select
                       value={editForm.gender}
                       onChange={e => setEditForm(f => ({ ...f, gender: e.target.value as User['gender'] }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a] bg-white"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#000000] bg-white"
                     >
                       <option value="男性">{t(language, 'male')}</option>
                       <option value="女性">{t(language, 'female')}</option>
@@ -323,7 +324,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                     <select
                       value={editForm.prefecture}
                       onChange={e => setEditForm(f => ({ ...f, prefecture: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a] bg-white"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#000000] bg-white"
                     >
                       {PREFECTURES.map(p => <option key={p} value={p}>{p}</option>)}
                     </select>
@@ -334,7 +335,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                       type="text"
                       value={editForm.city}
                       onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a] bg-white"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#000000] bg-white"
                     />
                   </div>
                 </div>
@@ -348,8 +349,8 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                         onClick={() => toggleBadge(badge)}
                         className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                           editForm.tasteBadges.includes(badge)
-                            ? 'bg-purple-500 text-white'
-                            : 'bg-white border border-gray-300 text-gray-600 hover:border-purple-400'
+                            ? 'bg-neutral-900 text-white'
+                            : 'bg-white border border-gray-300 text-gray-600 hover:border-neutral-900'
                         }`}
                       >
                         {badge}
@@ -363,17 +364,17 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
 
           {/* Statistics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-blue-900 mb-1">{t(language, 'postsCount')}</h3>
-              <p className="text-3xl font-bold text-orange-500">{posts.length}</p>
+            <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+              <h3 className="text-sm font-medium text-neutral-900 mb-1">{t(language, 'postsCount')}</h3>
+              <p className="text-3xl font-bold text-neutral-900">{posts.length}</p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-green-900 mb-1">{t(language, 'avgRepeatRating')}</h3>
-              <p className="text-3xl font-bold text-green-600">{avgRepeatRating}</p>
+            <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+              <h3 className="text-sm font-medium text-neutral-700 mb-1">{t(language, 'avgRepeatRating')}</h3>
+              <p className="text-3xl font-bold text-neutral-700">{avgRepeatRating}</p>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-purple-900 mb-1">{language === 'ja' ? 'カテゴリ数' : 'Categories'}</h3>
-              <p className="text-3xl font-bold text-purple-600">{Object.keys(categoryCount).length}</p>
+            <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+              <h3 className="text-sm font-medium text-neutral-900 mb-1">{language === 'ja' ? 'カテゴリ数' : 'Categories'}</h3>
+              <p className="text-3xl font-bold text-neutral-700">{Object.keys(categoryCount).length}</p>
             </div>
           </div>
 
@@ -392,7 +393,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                          className="bg-[#c17f3a] h-2 rounded-full transition-all"
+                          className="bg-[#000000] h-2 rounded-full transition-all"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
@@ -410,13 +411,13 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                 onClick={() => setActiveTab('posts')}
                 className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 ${
                   activeTab === 'posts'
-                    ? 'text-[#7c4a1e] border-[#7c4a1e]'
+                    ? 'text-[#1a1a1a] border-[#1a1a1a]'
                     : 'text-gray-500 border-transparent hover:text-gray-700'
                 }`}
               >
                 <UserIcon size={18} />
                 {language === 'ja' ? 'マイ投稿' : 'My Posts'}
-                <span className="px-2 py-0.5 bg-orange-100 text-orange-600 text-xs rounded-full">
+                <span className="px-2 py-0.5 bg-neutral-100 text-neutral-700 text-xs rounded-none">
                   {posts.length}
                 </span>
               </button>
@@ -430,7 +431,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
               >
                 <Heart size={18} />
                 {language === 'ja' ? 'いいね' : 'Liked'}
-                <span className="px-2 py-0.5 bg-red-100 text-red-600 text-xs rounded-full">
+                <span className="px-2 py-0.5 bg-red-100 text-red-600 text-xs rounded-none">
                   {likedPosts.length}
                 </span>
               </button>
@@ -438,13 +439,13 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
                 onClick={() => setActiveTab('bookmarks')}
                 className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 ${
                   activeTab === 'bookmarks'
-                    ? 'text-yellow-600 border-yellow-600'
+                    ? 'text-neutral-700 border-neutral-700'
                     : 'text-gray-500 border-transparent hover:text-gray-700'
                 }`}
               >
                 <Bookmark size={18} />
                 {language === 'ja' ? 'ブックマーク' : 'Bookmarks'}
-                <span className="px-2 py-0.5 bg-yellow-100 text-yellow-600 text-xs rounded-full">
+                <span className="px-2 py-0.5 bg-neutral-100 text-neutral-700 text-xs rounded-none">
                   {bookmarkedPosts.length}
                 </span>
               </button>
@@ -513,7 +514,7 @@ export function MyPage({ user, posts, likedPosts, bookmarkedPosts, onClose, onVi
             {activeTab === 'bookmarks' && (
               <>
                 <h3 className="font-medium mb-4 text-lg flex items-center gap-2">
-                  <Bookmark size={20} className="text-yellow-500" />
+                  <Bookmark size={20} className="text-neutral-900" />
                   {language === 'ja' ? 'ブックマークした投稿' : 'Bookmarked Posts'}
                 </h3>
                 {bookmarkedPosts.length === 0 ? (

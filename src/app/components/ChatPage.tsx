@@ -254,13 +254,13 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-stretch sm:items-end justify-center z-50">
-      <div className="bg-[#faf7f2] w-full max-w-md h-[100dvh] sm:h-[92vh] max-h-[100dvh] flex flex-col sm:rounded-t-2xl shadow-2xl border-t border-[#e2d5c0]">
+      <div className="bg-[#ffffff] w-full max-w-md h-[100dvh] sm:h-[92vh] max-h-[100dvh] flex flex-col sm:rounded-t-2xl shadow-2xl border-t border-[#cccccc]">
 
         {/* Header */}
-        <div className="bg-[#3d1f00] px-4 py-3 flex items-center justify-between sm:rounded-t-2xl flex-shrink-0"
+        <div className="bg-[#000000] px-4 py-3 flex items-center justify-between sm:rounded-t-2xl flex-shrink-0"
              style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#c17f3a] rounded-full flex items-center justify-center shadow">
+            <div className="w-9 h-9 bg-[#000000] rounded-full flex items-center justify-center shadow">
               <Bot size={20} className="text-white" />
             </div>
             <div>
@@ -268,8 +268,8 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
                 {t(language, 'aiAssistantTitle')}
               </h2>
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-[#c17f3a] rounded-full animate-pulse" />
-                <p className="text-[10px] text-[#e8d5b0]">Powered by Gemini</p>
+                <span className="w-1.5 h-1.5 bg-[#000000] rounded-full animate-pulse" />
+                <p className="text-[10px] text-[#dddddd]">Powered by Gemini</p>
               </div>
             </div>
           </div>
@@ -280,37 +280,37 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
 
         {/* API key warning */}
         {apiKeyMissing && (
-          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center gap-2 flex-shrink-0">
-            <AlertCircle size={14} className="text-amber-600 flex-shrink-0" />
-            <p className="text-xs text-amber-700">
+          <div className="bg-neutral-100 border-b border-neutral-300 px-4 py-2 flex items-center gap-2 flex-shrink-0">
+            <AlertCircle size={14} className="text-neutral-700 flex-shrink-0" />
+            <p className="text-xs text-neutral-900">
               {t(language, 'chatNoApiKey')}
             </p>
           </div>
         )}
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#faf7f2]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#ffffff]">
           {displayMessages.map((message) => {
             const relatedCondiments = resolveCondiments(message.relatedCondimentIds);
             return (
             <div key={message.id} className={`flex gap-2 ${message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
               <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1 ${
-                message.sender === 'user' ? 'bg-[#7c4a1e]' : 'bg-[#3d1f00]'
+                message.sender === 'user' ? 'bg-[#1a1a1a]' : 'bg-[#000000]'
               }`}>
                 {message.sender === 'user'
                   ? <UserIcon size={14} className="text-white" />
-                  : <Bot size={14} className="text-[#c17f3a]" />}
+                  : <Bot size={14} className="text-white" />}
               </div>
               <div className={`flex-1 max-w-[88%] ${message.sender === 'user' ? 'flex flex-col items-end' : ''}`}>
                 <div className={`px-3.5 py-2.5 rounded-2xl shadow-sm ${
                   message.sender === 'user'
-                    ? 'bg-[#7c4a1e] text-white rounded-tr-sm'
+                    ? 'bg-[#1a1a1a] text-white rounded-tr-sm'
                     : message.error
                       ? 'bg-red-50 border border-red-200 rounded-tl-sm'
-                      : 'bg-white border border-[#e2d5c0] rounded-tl-sm'
+                      : 'bg-white border border-[#cccccc] rounded-tl-sm'
                 }`}>
                   <p className={`text-sm whitespace-pre-wrap leading-relaxed ${
-                    message.sender === 'bot' && !message.error ? 'text-[#3d1f00]' : ''
+                    message.sender === 'bot' && !message.error ? 'text-[#000000]' : ''
                   } ${message.error ? 'text-red-700' : ''}`}>
                     {message.text}
                   </p>
@@ -318,14 +318,14 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
                   {/* Related condiment cards */}
                   {relatedCondiments.length > 0 && (
                     <div className="mt-3 space-y-2">
-                      <p className="text-xs font-bold text-[#c17f3a] mb-1.5">
-                        📚 {t(language, 'viewOnSite')}
+                      <p className="text-xs font-bold text-[#000000] mb-1.5">
+                        {t(language, 'viewOnSite')}
                       </p>
                       {relatedCondiments.map(condiment => (
                         <div
                           key={condiment.id}
                           onClick={() => onViewCondiment?.(condiment)}
-                          className="bg-[#fdf5ea] border border-[#e8d5b0] rounded-xl p-2.5 cursor-pointer hover:bg-[#f5ede0] hover:border-[#c17f3a] transition-all group"
+                          className="bg-[#f7f7f7] border border-[#dddddd] rounded-xl p-2.5 cursor-pointer hover:bg-[#f2f2f2] hover:border-[#000000] transition-all group"
                         >
                           <div className="flex gap-2.5">
                             {condiment.imageUrl && (
@@ -333,16 +333,16 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
                             )}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
-                                <h4 className="font-bold text-[#3d1f00] text-sm">{condiment.name}</h4>
-                                <ExternalLink size={12} className="text-[#c17f3a] flex-shrink-0 opacity-60 group-hover:opacity-100" />
+                                <h4 className="font-bold text-[#000000] text-sm">{condiment.name}</h4>
+                                <ExternalLink size={12} className="text-[#000000] flex-shrink-0 opacity-60 group-hover:opacity-100" />
                               </div>
-                              <span className="inline-block px-1.5 py-0.5 bg-white border border-[#e2d5c0] text-[#7c4a1e] text-[10px] rounded mt-0.5">
+                              <span className="inline-block px-1.5 py-0.5 bg-white border border-[#cccccc] text-[#1a1a1a] text-[10px] rounded-none mt-0.5">
                                 {condiment.category}
                               </span>
-                              <p className="text-[11px] text-[#5c3d20] mt-1 line-clamp-2 leading-snug">{condiment.description}</p>
+                              <p className="text-[11px] text-[#333333] mt-1 line-clamp-2 leading-snug">{condiment.description}</p>
                               <div className="flex items-center gap-2 mt-1">
-                                <span className="text-[10px] text-[#c17f3a] font-bold">★ {condiment.repeatRating}/5</span>
-                                <span className="text-[10px] text-[#a07850]">{condiment.origin}</span>
+                                <span className="text-[10px] text-[#000000] font-bold">★ {condiment.repeatRating}/5</span>
+                                <span className="text-[10px] text-[#666666]">{condiment.origin}</span>
                               </div>
                             </div>
                           </div>
@@ -351,7 +351,7 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
                     </div>
                   )}
                 </div>
-                <p className="text-[10px] mt-1 text-[#a07850]">
+                <p className="text-[10px] mt-1 text-[#666666]">
                   {message.timestamp.toLocaleTimeString(language === 'ja' ? 'ja-JP' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
@@ -361,13 +361,13 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
 
           {isTyping && (
             <div className="flex gap-2">
-              <div className="w-7 h-7 rounded-full bg-[#3d1f00] flex items-center justify-center shadow-sm">
-                <Bot size={14} className="text-[#c17f3a]" />
+              <div className="w-7 h-7 rounded-full bg-[#000000] flex items-center justify-center shadow-sm">
+                <Bot size={14} className="text-white" />
               </div>
-              <div className="bg-white border border-[#e2d5c0] rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+              <div className="bg-white border border-[#cccccc] rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
                 <div className="flex gap-1.5 items-center h-4">
                   {[0, 150, 300].map(delay => (
-                    <span key={delay} className="w-2 h-2 bg-[#c17f3a] rounded-full animate-bounce" style={{ animationDelay: `${delay}ms` }} />
+                    <span key={delay} className="w-2 h-2 bg-[#000000] rounded-full animate-bounce" style={{ animationDelay: `${delay}ms` }} />
                   ))}
                 </div>
               </div>
@@ -377,15 +377,15 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
         </div>
 
         {/* Suggested questions */}
-        <div className="border-t border-[#e2d5c0] bg-[#faf7f2] flex-shrink-0">
+        <div className="border-t border-[#cccccc] bg-[#ffffff] flex-shrink-0">
           <div className="px-3 pt-2 pb-1 flex gap-2 overflow-x-auto scrollbar-hide">
-            <Sparkles size={13} className="text-[#c17f3a] flex-shrink-0 mt-1" />
+            <Sparkles size={13} className="text-[#000000] flex-shrink-0 mt-1" />
             {suggestedQuestions[language === 'ja' ? 'ja' : 'en'].map((q, i) => (
               <button
                 key={i}
                 onClick={() => handleSendMessage(q)}
                 disabled={isTyping}
-                className="flex-shrink-0 px-2.5 py-1 bg-[#f5ede0] hover:bg-[#fdf5ea] text-[#7c4a1e] hover:text-[#3d1f00] text-xs rounded-full transition-colors border border-[#e2d5c0] hover:border-[#c17f3a]"
+                className="flex-shrink-0 px-2.5 py-1 bg-[#f2f2f2] hover:bg-[#f7f7f7] text-[#1a1a1a] hover:text-[#000000] text-xs rounded-none transition-colors border border-[#cccccc] hover:border-[#000000]"
               >
                 {q}
               </button>
@@ -399,12 +399,12 @@ export function ChatPage({ onClose, language, condiments, onViewCondiment, messa
               onKeyPress={handleKeyPress}
               disabled={isTyping}
               placeholder={t(language, 'chatPlaceholder')}
-              className="flex-1 px-3.5 py-2.5 border border-[#e2d5c0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c17f3a] bg-white text-[#3d1f00] text-sm placeholder-[#a07850]"
+              className="flex-1 px-3.5 py-2.5 border border-[#cccccc] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#000000] bg-white text-[#000000] text-sm placeholder-[#666666]"
             />
             <button
               onClick={() => handleSendMessage()}
               disabled={!inputText.trim() || isTyping}
-              className="px-3.5 py-2.5 bg-[#7c4a1e] text-white rounded-xl hover:bg-[#3d1f00] transition-colors flex items-center gap-1 shadow-sm"
+              className="px-3.5 py-2.5 bg-[#1a1a1a] text-white rounded-xl hover:bg-[#000000] transition-colors flex items-center gap-1 shadow-sm"
             >
               <Send size={15} />
             </button>

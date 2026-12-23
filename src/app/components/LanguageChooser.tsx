@@ -1,74 +1,50 @@
-import { Globe, X } from 'lucide-react';
 import { Language } from '../i18n/translations';
+import { withBase } from '../assetPath';
 
 // 言語を選ぶ画面。
-// - その端末で初めて開いたときだけ表示し、選ぶまで閉じられない（dismissible = false）。
-//   選んだ言語は端末に保存し、次からはその言語で開く。
-// - 右上の言語ボタンから開いたときは、閉じるボタンでやめられる。
+// その端末で初めて開いたときだけ表示し、選ぶまで閉じられない。選んだ言語は端末に保存し、次からはその言語で開く。
+// あとから変えるときは、右上の「JP | EN」を押す。
 // 日本語が読めない人にも分かるよう、案内文とボタンは日本語と英語を並べて書く。
 
-const CHOICES: { value: Language; flag: string; label: string; sub: string }[] = [
-  { value: 'ja', flag: '🇯🇵', label: '日本語', sub: 'Japanese' },
-  { value: 'en', flag: '🇺🇸', label: 'English', sub: '英語' },
+const CHOICES: { value: Language; label: string; sub: string }[] = [
+  { value: 'ja', label: '日本語', sub: 'Japanese' },
+  { value: 'en', label: 'English', sub: '英語' },
 ];
 
 interface Props {
-  current: Language;
-  highlightCurrent: boolean;
-  dismissible: boolean;
+  /** 前に選んだ言語（強調する）。無ければ null */
+  highlight: Language | null;
   onSelect: (lang: Language) => void;
-  onClose: () => void;
 }
 
-export function LanguageChooser({ current, highlightCurrent, dismissible, onSelect, onClose }: Props) {
+export function LanguageChooser({ highlight, onSelect }: Props) {
   return (
     <div
-      className="fixed inset-0 z-[100] bg-[#3d1f00]/90 flex items-center justify-center p-5"
+      className="fixed inset-0 z-[100] bg-white/80 backdrop-blur-md flex items-center justify-center p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="language-chooser-title"
     >
-      <div className="relative w-full max-w-sm bg-[#faf7f2] rounded-2xl shadow-2xl p-6 text-center">
-        {dismissible && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute right-3 top-3 p-1.5 rounded-full text-[#a07850] hover:bg-[#ede4d3]"
-          >
-            <X size={20} />
-          </button>
-        )}
-        <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-[#ede4d3] flex items-center justify-center">
-          <Globe size={26} className="text-[#7c4a1e]" />
-        </div>
-        <h2 id="language-chooser-title" className="text-lg font-bold text-[#3d1f00] leading-snug">
-          使用する言語を選んでください
-        </h2>
-        <p className="text-sm text-[#7c4a1e] mt-1 mb-5">Please choose your language</p>
+      <div className="w-full max-w-sm bg-white border border-black px-6 py-8 text-center">
+        <img src={withBase('/design/spoon-title.webp')} alt="" width={1150} height={250} className="mx-auto w-40 h-auto mb-5" />
+        <h2 id="language-chooser-title" className="text-lg font-semibold leading-snug">使用する言語を選んでください</h2>
+        <span className="block font-century font-bold text-base mt-1 mb-6 tracking-normal">Please choose your language</span>
         <div className="grid gap-3">
           {CHOICES.map(c => (
             <button
               key={c.value}
               type="button"
               onClick={() => onSelect(c.value)}
-              className={`flex items-center gap-3 w-full px-4 py-3.5 rounded-xl border-2 text-left transition-colors ${
-                current === c.value && highlightCurrent
-                  ? 'border-[#7c4a1e] bg-[#fdf5ea]'
-                  : 'border-[#e2d5c0] bg-white hover:border-[#c17f3a] hover:bg-[#fdf5ea]'
-              }`}
+              className={`w-full px-4 py-3.5 border border-black hover:bg-black hover:text-white transition-colors ${highlight === c.value ? 'bg-[#f2f2f2]' : 'bg-white'}`}
             >
-              <span className="text-2xl" aria-hidden="true">{c.flag}</span>
-              <span className="flex flex-col">
-                <span className="text-base font-bold text-[#3d1f00]">{c.label}</span>
-                <span className="text-xs text-[#a07850]">{c.sub}</span>
-              </span>
+              <span className="text-lg font-semibold">{c.label}</span>
+              <span className="ml-3 text-xs">{c.sub}</span>
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-[#a07850] mt-4 leading-relaxed">
-          あとから右上の「Language」ボタンで変更できます。<br />
-          You can change it later with the “Language” button at the top right.
+        <p className="text-[11px] text-[#666666] mt-5 leading-relaxed">
+          あとから右上の「JP | EN」で変更できます。<br />
+          You can change it later with “JP | EN” at the top right.
         </p>
       </div>
     </div>

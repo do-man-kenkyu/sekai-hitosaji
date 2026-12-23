@@ -3,7 +3,7 @@ export type Language = 'ja' | 'en' | 'zh' | 'ko' | 'fr' | 'es' | 'vi';
 export const translations = {
   ja: {
     // Header
-    siteTitle: '🧂 世界のひとさじ',
+    siteTitle: '世界のひとさじ',
     admin: '管理者',
     userRegistration: 'ユーザー登録',
     addCondiment: '調味料を追加',
@@ -166,7 +166,7 @@ export const translations = {
     privacy: 'プライバシー',
     privacyPolicy: 'プライバシーポリシー',
     searchBtn: '検索',
-    searchPlaceholderFull: '調味料名・説明文で検索...',
+    searchPlaceholderFull: '調味料名、説明文で検索',
     heroTitle: '世界の調味料を\n知ろう',
     top3Liked: 'いいねランキング TOP3',
     seeAll: 'もっと見る →',
@@ -177,12 +177,12 @@ export const translations = {
     totalPostsLabel: '投稿数',
     condimentTypes: '調味料の種類',
     clearSearch: '「{term}」をクリア',
-    viewAllTypes: 'すべて見る（{count}種類）',
+    viewAllTypes: 'すべてを見る（{count}種類）',
     // Public screens
     like: 'いいね',
     bookmark: 'ブックマーク',
     viewDetails: '詳細を見る',
-    bestWith: 'おすすめ料理',
+    bestWith: 'おすすめの料理',
     back: '戻る',
     ratingShort: 'リピート度',
     pairsWellWith: '相性のよい調味料',
@@ -319,7 +319,7 @@ export const translations = {
   },
   en: {
     // Header
-    siteTitle: '🧂 A Spoonful of the World',
+    siteTitle: 'A Spoonful of the World',
     admin: 'Admin',
     userRegistration: 'Sign Up',
     addCondiment: 'Add Condiment',
@@ -635,7 +635,7 @@ export const translations = {
   },
   zh: {
     // Header
-    siteTitle: '🧂 世界的调味料',
+    siteTitle: '世界的调味料',
     admin: '管理员',
     userRegistration: '注册',
     addCondiment: '添加调味料',
@@ -864,7 +864,7 @@ export const translations = {
   },
   ko: {
     // Header
-    siteTitle: '🧂 세계의 한 스푼',
+    siteTitle: '세계의 한 스푼',
     admin: '관리자',
     userRegistration: '회원가입',
     addCondiment: '조미료 추가',
@@ -1093,7 +1093,7 @@ export const translations = {
   },
   fr: {
     // Header
-    siteTitle: '🧂 Une cuillère du monde',
+    siteTitle: 'Une cuillère du monde',
     admin: 'Admin',
     userRegistration: 'Inscription',
     addCondiment: 'Ajouter un condiment',
@@ -1322,7 +1322,7 @@ export const translations = {
   },
   es: {
     // Header
-    siteTitle: '🧂 Una cucharada del mundo',
+    siteTitle: 'Una cucharada del mundo',
     admin: 'Admin',
     userRegistration: 'Registrarse',
     addCondiment: 'Añadir condimento',
@@ -1551,7 +1551,7 @@ export const translations = {
   },
   vi: {
     // Header
-    siteTitle: '🧂 Một thìa thế giới',
+    siteTitle: 'Một thìa thế giới',
     admin: 'Quản trị',
     userRegistration: 'Đăng ký',
     addCondiment: 'Thêm gia vị',

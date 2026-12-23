@@ -144,12 +144,12 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
               <Mail size={28} className="text-green-500" />
             </div>
             <div>
-              <p className="text-lg font-bold text-[#3d1f00] mb-1">{t(language, 'authMailSentTitle')}</p>
+              <p className="text-lg font-bold text-[#000000] mb-1">{t(language, 'authMailSentTitle')}</p>
               <p className="text-sm text-gray-600">
                 {/* 言語によってメールアドレスの位置が変わるので、{email} の前後で分けて差し込む */}
                 {t(language, 'authMailSentBody').split('{email}').map((part, i) => (
                   <span key={i}>
-                    {i > 0 && <span className="font-medium text-[#7c4a1e]">{email}</span>}
+                    {i > 0 && <span className="font-medium text-[#1a1a1a]">{email}</span>}
                     {part}
                   </span>
                 ))}
@@ -167,7 +167,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
               <button
                 onClick={handleResend}
                 disabled={resendState === 'sending'}
-                className="w-full flex items-center justify-center gap-1.5 py-2.5 border border-[#c17f3a] text-[#7c4a1e] rounded-xl hover:bg-[#fdf5ea] transition-colors text-sm font-medium"
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 border border-[#000000] text-[#1a1a1a] rounded-xl hover:bg-[#f7f7f7] transition-colors text-sm font-medium"
               >
                 {resendState === 'sending'
                   ? <Loader2 size={16} className="animate-spin" />
@@ -177,7 +177,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
             )}
             <button
               onClick={onClose}
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors"
+              className="w-full bg-neutral-900 hover:bg-neutral-700 text-white font-semibold py-3 rounded-xl transition-colors"
             >
               {t(language, 'close')}
             </button>
@@ -186,13 +186,13 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
         <>
         <div className="flex border-b">
           <button
-            className={`flex-1 py-3 text-sm font-medium border-b-2 transition-colors ${mode === 'login' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500'}`}
+            className={`flex-1 py-3 text-sm font-medium border-b-2 transition-colors ${mode === 'login' ? 'border-neutral-900 text-neutral-700' : 'border-transparent text-gray-500'}`}
             onClick={() => { setMode('login'); setError(''); }}
           >
             {t(language, 'authLogin')}
           </button>
           <button
-            className={`flex-1 py-3 text-sm font-medium border-b-2 transition-colors ${mode === 'signup' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500'}`}
+            className={`flex-1 py-3 text-sm font-medium border-b-2 transition-colors ${mode === 'signup' ? 'border-neutral-900 text-neutral-700' : 'border-transparent text-gray-500'}`}
             onClick={() => { setMode('signup'); setError(''); }}
           >
             {t(language, 'authSignUpTab')}
@@ -209,20 +209,20 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
           {mode === 'signup' && (
             <>
               <div>
-                <label className="block text-sm font-semibold mb-1">{t(language, 'nickname')} <span className="text-orange-500">*</span></label>
+                <label className="block text-sm font-semibold mb-1">{t(language, 'nickname')} <span className="text-neutral-900">*</span></label>
                 <input
                   type="text" value={nickname} onChange={e => setNickname(e.target.value)}
                   placeholder={t(language, 'authNicknamePh')}
-                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1">{t(language, 'authFullName')} <span className="text-orange-500">*</span></label>
+                <label className="block text-sm font-semibold mb-1">{t(language, 'authFullName')} <span className="text-neutral-900">*</span></label>
                 <input
                   type="text" value={fullName} onChange={e => setFullName(e.target.value)}
                   placeholder={t(language, 'authFullNamePh')}
-                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                  className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900"
                   required
                 />
                 <p className="text-xs text-gray-400 mt-1">{t(language, 'authFullNameNote')}</p>
@@ -231,26 +231,26 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
           )}
 
           <div>
-            <label className="block text-sm font-semibold mb-1">{t(language, 'authEmail')} <span className="text-orange-500">*</span></label>
+            <label className="block text-sm font-semibold mb-1">{t(language, 'authEmail')} <span className="text-neutral-900">*</span></label>
             <div className="relative">
               <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="email" value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="example@email.com"
-                className="w-full border rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                className="w-full border rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-neutral-900"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold mb-1">{t(language, 'authPassword')} <span className="text-orange-500">*</span></label>
+            <label className="block text-sm font-semibold mb-1">{t(language, 'authPassword')} <span className="text-neutral-900">*</span></label>
             <div className="relative">
               <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
                 placeholder={mode === 'signup' ? t(language, 'authPasswordPh') : t(language, 'authPassword')}
-                className="w-full border rounded-lg pl-9 pr-10 py-2 text-sm focus:outline-none focus:border-orange-400"
+                className="w-full border rounded-lg pl-9 pr-10 py-2 text-sm focus:outline-none focus:border-neutral-900"
                 required
               />
               <button type="button" onClick={() => setShowPassword(!showPassword)}
@@ -264,10 +264,10 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold mb-1">{t(language, 'authBirthdate')} <span className="text-orange-500">*</span></label>
+                  <label className="block text-sm font-semibold mb-1">{t(language, 'authBirthdate')} <span className="text-neutral-900">*</span></label>
                   <input type="date" value={birthdate} onChange={e => setBirthdate(e.target.value)}
                     max={maxAllowedBirthdate()}
-                    className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                    className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900"
                     required
                   />
                   <p className="text-xs text-gray-400 mt-1">
@@ -277,7 +277,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                 <div>
                   <label className="block text-sm font-semibold mb-1">{t(language, 'gender')}</label>
                   <select value={gender} onChange={e => setGender(e.target.value)}
-                    className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                    className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900">
                     {/* 保存する値は日本語のまま、表示だけ言語に合わせる */}
                     <option value="回答しない">{t(language, 'noAnswer')}</option>
                     <option value="男性">{t(language, 'male')}</option>
@@ -295,7 +295,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                   <div>
                     <label className="block text-xs text-gray-500 mb-1">{t(language, 'prefecture')}</label>
                     <select value={prefecture} onChange={e => setPrefecture(e.target.value)}
-                      className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400">
+                      className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900">
                       <option value="">{t(language, 'authSelect')}</option>
                       {PREFECTURES.map(p => <option key={p} value={p}>{prefectureLabel(language, p)}</option>)}
                     </select>
@@ -304,7 +304,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                     <label className="block text-xs text-gray-500 mb-1">{t(language, 'city')}</label>
                     <input type="text" value={city} onChange={e => setCity(e.target.value)}
                       placeholder={t(language, 'authCityPh')}
-                      className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+                      className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900"
                     />
                   </div>
                 </div>
@@ -319,8 +319,8 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                       onClick={() => toggleBadge(badge)}
                       className={`py-2 px-2 rounded-full text-xs border transition-all ${
                         selectedBadges.includes(badge)
-                          ? 'bg-orange-500 border-orange-500 text-white'
-                          : 'border-gray-200 text-gray-600 hover:border-orange-300'
+                          ? 'bg-neutral-900 border-neutral-900 text-white'
+                          : 'border-gray-200 text-gray-600 hover:border-neutral-300'
                       }`}
                     >
                       {tasteBadgeLabel(language, badge)}
@@ -368,10 +368,10 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
                     type="checkbox"
                     checked={agreedToTerms}
                     onChange={e => setAgreedToTerms(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-orange-500 flex-shrink-0"
+                    className="mt-0.5 w-4 h-4 accent-neutral-900 flex-shrink-0"
                   />
                   <span className="text-sm text-gray-700">
-                    {t(language, 'authAgree')} <span className="text-orange-500">*</span>
+                    {t(language, 'authAgree')} <span className="text-neutral-900">*</span>
                   </span>
                 </label>
               </div>
@@ -380,7 +380,7 @@ export function LoginModal({ onClose, onSuccess, language = 'ja' }: Props) {
 
           <button
             type="submit" disabled={loading || (mode === 'signup' && !agreedToTerms)}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-neutral-900 hover:bg-neutral-700 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
             {mode === 'login' ? t(language, 'authLogin') : t(language, 'authRegisterBtn')}

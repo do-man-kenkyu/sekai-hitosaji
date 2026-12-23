@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
-import { X, Search, Image, Plus, Star, Repeat, ChevronDown, Loader2, Sparkles, Check } from 'lucide-react';
+import { X, Search, Image, Plus, Repeat, ChevronDown, Loader2, Sparkles, Check } from 'lucide-react';
+import { Asterisk as Star } from './Asterisk';
 import { TasteProfile, PurchaseLocation, PREFECTURES, Condiment } from '../types';
 import { TASTE_KEYS, TASTE_MIN, TASTE_MAX, normalizeTaste } from '../utils/taste';
 import { TasteRadarChart } from './TasteRadarChart';
@@ -265,18 +266,18 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
 
   // 必須・任意をひと目で分かるようにする印（すべての項目の見出しに付ける）
   const Required = () => (
-    <span className="ml-1.5 inline-block align-middle px-1.5 py-0.5 rounded bg-red-500 text-white text-[10px] font-bold leading-none">
+    <span className="ml-1.5 inline-block align-middle px-1.5 py-0.5 rounded-none bg-red-500 text-white text-[10px] font-bold leading-none">
       {language === 'ja' ? '必須' : 'Required'}
     </span>
   );
   const Optional = () => (
-    <span className="ml-1.5 inline-block align-middle px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-bold leading-none">
+    <span className="ml-1.5 inline-block align-middle px-1.5 py-0.5 rounded-none bg-gray-200 text-gray-600 text-[10px] font-bold leading-none">
       {language === 'ja' ? '任意' : 'Optional'}
     </span>
   );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
           <h2 className="text-xl font-semibold">{isEditing ? (language === 'ja' ? '投稿を編集' : 'Edit Post') : t(language, 'addCondimentTitle')}</h2>
@@ -287,7 +288,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* 入力の決まりを最初に説明する */}
-          <p className="text-xs text-[#5c3d11] bg-[#fdf5ea] border border-[#e2d5c0] rounded-lg px-3 py-2 leading-relaxed">
+          <p className="text-xs text-[#333333] bg-[#f7f7f7] border border-[#cccccc] rounded-lg px-3 py-2 leading-relaxed">
             {language === 'ja' ? (
               <><Required />の項目をすべて入力すると投稿できます。<Optional />の項目は空欄のままでもかまいません。</>
             ) : (
@@ -303,7 +304,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 <img
                   src={formData.imageUrl}
                   alt={t(language, 'condimentImage')}
-                  className="w-full h-48 object-cover rounded"
+                  className="w-full h-48 object-cover rounded-none"
                 />
                 <button
                   type="button"
@@ -322,14 +323,14 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 onChange={handleImageFileUpload}
                 className="hidden"
               />
-              <div className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors">
+              <div className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#1a1a1a] text-white rounded-none hover:bg-[#000000] transition-colors">
                 {uploadingImage ? <Loader2 size={16} className="animate-spin" /> : <Image size={16} />}
                 {uploadingImage ? 'アップロード中...' : t(language, 'uploadImage')}
               </div>
             </label>
                       {/* 写真から、投稿済みの同じ調味料を提案する */}
             {photoCheck.status === 'checking' && (
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-[#7c4a1e]">
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-[#1a1a1a]">
                 <Loader2 size={14} className="animate-spin" />
                 {language === 'ja'
                   ? '写真から、同じ調味料が投稿されていないか調べています…（このまま下の項目の入力を続けて大丈夫です）'
@@ -337,16 +338,16 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
               </p>
             )}
             {photoCheck.status === 'match' && (
-              <div className="mt-2 rounded-lg border-2 border-[#c17f3a] bg-[#fdf5ea] p-3">
-                <p className="flex items-start gap-1.5 text-sm text-[#3d1f00]">
-                  <Sparkles size={16} className="mt-0.5 flex-shrink-0 text-[#c17f3a]" />
+              <div className="mt-2 rounded-lg border-2 border-[#000000] bg-[#f7f7f7] p-3">
+                <p className="flex items-start gap-1.5 text-sm text-[#000000]">
+                  <Sparkles size={16} className="mt-0.5 flex-shrink-0 text-[#000000]" />
                   <span>
                     {language === 'ja'
                       ? <>この写真は、すでに投稿されている<strong>「{photoCheck.candidate.name}」</strong>と同じ調味料のようです。</>
                       : <>This looks like <strong>"{photoCheck.candidate.name}"</strong>, which has already been posted.</>}
                   </span>
                 </p>
-                <p className="mt-1 text-xs text-[#7c4a1e]">
+                <p className="mt-1 text-xs text-[#1a1a1a]">
                   {language === 'ja'
                     ? '同じ調味料として投稿すると、評価や味覚がほかの人の投稿とまとめて平均されます。'
                     : 'If you post it as the same condiment, your ratings are averaged together with the other posts.'}
@@ -355,14 +356,14 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                   <button
                     type="button"
                     onClick={() => applyPhotoMatch(photoCheck.candidate)}
-                    className="flex-1 px-3 py-2 rounded bg-[#7c4a1e] text-white text-sm font-bold hover:bg-[#3d1f00]"
+                    className="flex-1 px-3 py-2 rounded-none bg-[#1a1a1a] text-white text-sm font-bold hover:bg-[#000000]"
                   >
                     {language === 'ja' ? '同じ調味料として投稿する' : 'Post as the same condiment'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPhotoCheck({ status: 'idle' })}
-                    className="px-3 py-2 rounded border border-[#c17f3a] text-[#7c4a1e] text-sm hover:bg-white"
+                    className="px-3 py-2 rounded-none border border-[#000000] text-[#1a1a1a] text-sm hover:bg-white"
                   >
                     {language === 'ja' ? '別の調味料です' : "It's different"}
                   </button>
@@ -370,7 +371,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
               </div>
             )}
             {photoCheck.status === 'detected' && !formData.name.trim() && (
-              <div className="mt-2 rounded-lg border border-[#e2d5c0] bg-[#fdf5ea] p-3 text-sm text-[#3d1f00]">
+              <div className="mt-2 rounded-lg border border-[#cccccc] bg-[#f7f7f7] p-3 text-sm text-[#000000]">
                 <p>
                   {language === 'ja' ? '写真から読み取った名前：' : 'Name read from the photo: '}
                   <strong>{photoCheck.name}</strong>
@@ -378,7 +379,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 <button
                   type="button"
                   onClick={() => { setFormData(prev => ({ ...prev, name: photoCheck.name })); setPhotoCheck({ status: 'idle' }); }}
-                  className="mt-2 px-3 py-1.5 rounded border border-[#c17f3a] text-[#7c4a1e] text-xs font-bold hover:bg-white"
+                  className="mt-2 px-3 py-1.5 rounded-none border border-[#000000] text-[#1a1a1a] text-xs font-bold hover:bg-white"
                 >
                   {language === 'ja' ? 'この名前を調味料名に入れる' : 'Use this name'}
                 </button>
@@ -401,7 +402,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
               placeholder={language === 'ja' ? '例: 本醸造醤油' : 'e.g., Organic Soy Sauce'}
             />
           </div>
@@ -411,7 +412,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             <select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
             >
               {categories.map(cat => (
                 <option key={cat} value={cat}>{t(language, CATEGORY_KEYS[cat])}</option>
@@ -428,7 +429,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={2}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a] resize-y"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000] resize-y"
               placeholder={language === 'ja' ? '特徴や使い方など（空欄でもかまいません）' : 'Features or how to use it (can be left blank)'}
             />
           </div>
@@ -444,7 +445,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             <select
               value={formData.origin}
               onChange={(e) => { setFormData({ ...formData, origin: e.target.value }); setOriginAutoFilled(null); }}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
             >
               <option value="">{language === 'ja' ? 'わからない' : "Don't know"}</option>
               {PREFECTURES.map(pref => (
@@ -473,7 +474,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                   type="button"
                   onClick={() => setFormData({ ...formData, repeatRating: value })}
                   className={`p-2 transition-colors ${
-                    value <= formData.repeatRating ? 'text-[#c17f3a]' : 'text-gray-300'
+                    value <= formData.repeatRating ? 'text-[#000000]' : 'text-gray-300'
                   }`}
                 >
                   <Repeat size={32} strokeWidth={value <= formData.repeatRating ? 2.5 : 1.5} />
@@ -488,7 +489,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             <select
               value={formData.purchaseLocation}
               onChange={(e) => setFormData({ ...formData, purchaseLocation: e.target.value as PurchaseLocation })}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
             >
               {purchaseLocations.map(loc => (
                 <option key={loc} value={loc}>{t(language, PURCHASE_LOCATION_KEYS[loc])}</option>
@@ -511,7 +512,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
               value={formData.purchaseRegion}
               onChange={(e) => setFormData({ ...formData, purchaseRegion: e.target.value })}
               placeholder={language === 'ja' ? '例: 東京都、台湾、アメリカ など' : 'e.g. Tokyo, Taiwan, USA'}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
             />
             <datalist id="purchase-region-options">
               {PREFECTURES.filter(p => p !== '海外').map(p => <option key={p} value={prefectureLabel(language, p)} />)}
@@ -540,7 +541,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 </div>
               ))}
             </div>
-            <div className="bg-gray-50 p-3 rounded">
+            <div className="bg-gray-50 p-3 rounded-none">
               <TasteRadarChart tasteProfile={tasteProfile} size="small" language={language} />
             </div>
           </div>
@@ -554,13 +555,13 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                   value={newDish}
                   onChange={(e) => setNewDish(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDish())}
-                  className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+                  className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
                   placeholder={t(language, 'recommendedDishesPlaceholder')}
                 />
                 <button
                   type="button"
                   onClick={addDish}
-                  className="flex-shrink-0 px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors"
+                  className="flex-shrink-0 px-3 py-2 bg-[#1a1a1a] text-white rounded-none hover:bg-[#000000] transition-colors"
                 >
                   <Plus size={16} />
                 </button>
@@ -570,13 +571,13 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                   {recommendedDishes.map((dish, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#fdf5ea] text-[#7c4a1e] text-sm rounded-full"
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#f7f7f7] text-[#1a1a1a] text-sm rounded-none"
                     >
                       {dish}
                       <button
                         type="button"
                         onClick={() => removeDish(dish)}
-                        className="hover:text-[#3d1f00]"
+                        className="hover:text-[#000000]"
                       >
                         <X size={14} />
                       </button>
@@ -605,13 +606,13 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 value={newPairing}
                 onChange={(e) => setNewPairing(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addPairing())}
-                className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-orange-400"
+                className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-neutral-900"
                 placeholder={language === 'ja' ? '例: 醤油、オリーブオイル など' : 'e.g., soy sauce, olive oil'}
               />
               <button
                 type="button"
                 onClick={addPairing}
-                className="flex-shrink-0 px-3 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors"
+                className="flex-shrink-0 px-3 py-2 bg-neutral-900 text-white rounded-none hover:bg-neutral-700 transition-colors"
               >
                 <Plus size={16} />
               </button>
@@ -621,10 +622,10 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             {pairingCondiments.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
                 {pairingCondiments.map((name, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 px-3 py-1 bg-orange-100 text-orange-800 text-sm rounded-full">
-                    <span className="text-orange-400 text-xs">×</span>
+                  <span key={i} className="inline-flex items-center gap-1 px-3 py-1 bg-neutral-100 text-neutral-900 text-sm rounded-none">
+                    <span className="text-neutral-900 text-xs">×</span>
                     {name}
-                    <button type="button" onClick={() => removePairing(name)} className="hover:text-orange-900 ml-0.5">
+                    <button type="button" onClick={() => removePairing(name)} className="hover:text-neutral-900 ml-0.5">
                       <X size={12} />
                     </button>
                   </span>
@@ -636,7 +637,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             <button
               type="button"
               onClick={() => setShowPairingPicker(v => !v)}
-              className="w-full flex items-center justify-between px-3 py-2 border border-orange-200 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 transition-colors text-sm"
+              className="w-full flex items-center justify-between px-3 py-2 border border-neutral-300 rounded-lg bg-neutral-100 text-neutral-900 hover:bg-neutral-100 transition-colors text-sm"
             >
               <span className="flex items-center gap-2">
                 <Plus size={15} />
@@ -657,7 +658,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                       value={pairingSearch}
                       onChange={e => setPairingSearch(e.target.value)}
                       placeholder={language === 'ja' ? '調味料名で絞り込み...' : 'Filter by name...'}
-                      className="w-full pl-8 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
+                      className="w-full pl-8 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 bg-white"
                     />
                   </div>
                   <div className="flex gap-1 overflow-x-auto pb-0.5">
@@ -668,8 +669,8 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                         onClick={() => setPairingCategory(cat)}
                         className={`flex-shrink-0 px-2.5 py-1 text-xs rounded-full transition-colors ${
                           pairingCategory === cat
-                            ? 'bg-orange-500 text-white'
-                            : 'bg-white border border-gray-200 text-gray-600 hover:border-orange-300'
+                            ? 'bg-neutral-900 text-white'
+                            : 'bg-white border border-gray-200 text-gray-600 hover:border-neutral-300'
                         }`}
                       >
                         {cat === 'すべて' ? (language === 'ja' ? 'すべて' : 'All') : (t(language, CATEGORY_KEYS[cat]) || cat)}
@@ -712,18 +713,18 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                             }}
                             className={`w-full flex items-center justify-between px-4 py-2.5 text-sm border-b border-gray-50 transition-colors ${
                               selected
-                                ? 'bg-orange-50 text-orange-800'
+                                ? 'bg-neutral-100 text-neutral-900'
                                 : 'hover:bg-gray-50 text-gray-800'
                             }`}
                           >
                             <div className="flex items-center gap-2">
                               <span>{c.name}</span>
-                              <span className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded">
+                              <span className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded-none">
                                 {t(language, CATEGORY_KEYS[c.category]) || c.category}
                               </span>
                             </div>
                             {selected && (
-                              <span className="text-orange-500 text-xs font-medium">✓ 選択中</span>
+                              <span className="text-neutral-900 text-xs font-medium">✓ 選択中</span>
                             )}
                           </button>
                         );
@@ -741,7 +742,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 <img
                   src={formData.dishImageUrl}
                   alt={t(language, 'dishImage')}
-                  className="w-full h-48 object-cover rounded"
+                  className="w-full h-48 object-cover rounded-none"
                 />
                 <button
                   type="button"
@@ -760,7 +761,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 onChange={handleDishImageFileUpload}
                 className="hidden"
               />
-              <div className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors">
+              <div className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-[#1a1a1a] text-white rounded-none hover:bg-[#000000] transition-colors">
                 <Image size={16} />
                 {t(language, 'uploadImage')}
               </div>
@@ -771,13 +772,13 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-none hover:bg-gray-50 transition-colors"
             >
               {t(language, 'cancel')}
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-[#7c4a1e] text-white rounded hover:bg-[#3d1f00] transition-colors"
+              className="flex-1 px-4 py-2 bg-[#1a1a1a] text-white rounded-none hover:bg-[#000000] transition-colors"
             >
               {isEditing ? (language === 'ja' ? '更新する' : 'Update') : t(language, 'add')}
             </button>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Search, User as UserIcon, Shield, MessageCircle, Home, Grid, TrendingUp, MapPin, Users, Sparkles, Trophy, Menu, X as XIcon, Star, ChevronLeft, Mail, ScrollText, ShieldCheck, ShoppingBag, Utensils, Globe } from 'lucide-react';
+import { Plus, Search, User as UserIcon, Shield, MessageCircle, Home, TrendingUp, MapPin, X as XIcon, ShoppingBag, Utensils } from 'lucide-react';
 import { CondimentCard } from './components/CondimentCard';
 import { AddCondimentForm } from './components/AddCondimentForm';
 import { CondimentReviews } from './components/CondimentReviews';
@@ -23,7 +23,8 @@ import { isAdmin } from './admin';
 import { logSearch } from './searchLog';
 import { loadChatHistory, saveChatHistory, clearChatHistory } from './chatHistory';
 import { useIdleLogout, markActivity, clearActivity } from './idleLogout';
-import { CategoryIllustration } from './components/CategoryIllustration';
+import { CategorySpoon } from './components/CategorySpoon';
+import { SectionTitle } from './components/SectionTitle';
 import { LanguageChooser } from './components/LanguageChooser';
 import { canonicalName } from './condimentAliases';
 import { withBase } from './assetPath';
@@ -60,13 +61,13 @@ function readStoredLanguage(): Language | null {
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => readStoredLanguage() ?? 'ja');
   // その端末で初めて開いたときだけ、使う言語を選んでもらう（選ぶまで閉じられない）。
-  // 選んだ言語は端末に保存し、次からはその言語で開く。変えたいときは右上の LANGUAGE ボタンから。
+  // 選んだ言語は端末に保存し、次からはその言語で開く。変えたいときは右上の JP | EN から。
   // （以前の版で保存された language だけが残っている端末にも一度は出すため、別の印 languageConfirmed を見る）
-  const [languageChooser, setLanguageChooser] = useState<'first' | 'change' | null>(() => {
+  const [showLanguageChooser, setShowLanguageChooser] = useState(() => {
     try {
-      return localStorage.getItem('languageConfirmed') ? null : 'first';
+      return !localStorage.getItem('languageConfirmed');
     } catch {
-      return 'first';
+      return true;
     }
   });
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -141,7 +142,7 @@ export default function App() {
   const handleLanguageChange = (lang: Language) => {
     setTranslationRetry(0);
     setLanguage(lang);
-    setLanguageChooser(null);
+    setShowLanguageChooser(false);
     try {
       localStorage.setItem('languageConfirmed', '1');
       localStorage.setItem('language', lang);
@@ -881,21 +882,18 @@ export default function App() {
   }, [aggregatedCondiments, committedSearch, filterCategory, filterOrigin, filterPurchase, filterDish]);
 
   return (
-    <div className="min-h-screen bg-[#faf7f2]">
-      {languageChooser && (
+    <div className="min-h-screen bg-[#ffffff]">
+      {showLanguageChooser && (
         <LanguageChooser
-          current={language}
           // 前に選んだ言語があれば、その言語のボタンを強調しておく
-          highlightCurrent={languageChooser === 'change' || readStoredLanguage() !== null}
-          dismissible={languageChooser === 'change'}
+          highlight={readStoredLanguage()}
           onSelect={handleLanguageChange}
-          onClose={() => setLanguageChooser(null)}
         />
       )}
-      <div className="min-h-screen relative pb-32 sm:pb-0 bg-[#faf7f2] transition-all duration-300 max-w-7xl mx-auto">
+      <div className="min-h-screen relative pb-32 sm:pb-0 bg-[#ffffff] transition-all duration-300 max-w-[1720px] mx-auto">
       {/* 無操作で自動ログアウトしたことを知らせる帯 */}
       {idleLoggedOut && (
-        <div className="fixed top-0 left-0 right-0 z-[70] bg-[#3d1f00] text-white text-xs sm:text-sm px-4 py-2.5 flex items-center justify-center gap-3 shadow-lg">
+        <div className="fixed top-0 left-0 right-0 z-[70] bg-[#000000] text-white text-xs sm:text-sm px-4 py-2.5 flex items-center justify-center gap-3 shadow-lg">
           <span>{t(language, 'autoLoggedOut')}</span>
           <button
             onClick={() => setIdleLoggedOut(false)}
@@ -906,312 +904,190 @@ export default function App() {
           </button>
         </div>
       )}
-      <header className="bg-[#faf7f2] border-b border-[#e2d5c0] sticky top-0 z-30">
-        <div className="px-4 py-3 flex items-center justify-between">
-          <div>
-            {/* 英語名は長いので、スマホでは少し小さくして1行に収める */}
-            <h1 className={`${language === 'ja' ? 'text-2xl' : 'text-lg'} sm:text-4xl font-bold text-[#3d1f00] tracking-wide`}>{t(language, 'siteTitle')}</h1>
-            <p className="text-[10px] text-[#a07850] tracking-widest hidden sm:block">Spices from the World</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* 言語の切り替え。日本語が読めない人にも分かるよう「Language」と書き、押すと言語選択画面を開く */}
-            <button
-              type="button"
-              onClick={() => setLanguageChooser('change')}
-              className="flex items-center gap-1.5 px-3 py-2 bg-[#ede4d3] text-[#3d1f00] rounded-xl hover:bg-[#e2d5c0] transition-colors focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
-              aria-label="Language / 言語"
-            >
-              <Globe size={18} className="text-[#7c4a1e] flex-shrink-0" />
-              <span className="flex flex-col items-start leading-tight">
-                <span className="text-[9px] font-bold tracking-wider text-[#a07850]">LANGUAGE</span>
-                <span className="text-xs font-bold whitespace-nowrap">
-                  {LANGUAGE_OPTIONS.find(o => o.value === language)?.label.replace(/^\S+\s/, '') ?? language}
+      <header className="bg-white sticky sm:static top-0 z-30 px-4 sm:px-10 lg:px-16">
+        <div className="relative flex items-center justify-between gap-3 border-b border-black py-3 sm:pt-12 sm:pb-9">
+          <button onClick={() => handleTabChange('home')} className="flex items-center gap-3 lg:gap-10 min-w-0 text-left" aria-label={t(language, 'home')}>
+            <span className="min-w-0">
+              {/* 英語名は長いので、スマホでは少し小さくして1行に収める */}
+              <h1 className={`${language === 'ja' ? 'text-[25px] sm:text-5xl lg:text-[64px] tracking-[0.08em]' : 'text-[17px] sm:text-4xl lg:text-5xl font-century'} font-semibold text-black leading-tight whitespace-nowrap`}>{t(language, 'siteTitle')}</h1>
+              <span className="block font-century font-bold text-[11px] sm:text-xl lg:text-[30px] leading-tight tracking-normal whitespace-nowrap">Spices from the World</span>
+            </span>
+            <img src={withBase('/design/spoon-title.webp')} alt="" width={1150} height={250} className="hidden md:block w-48 lg:w-[340px] h-auto mix-blend-multiply" />
+          </button>
+
+          <div className="flex items-center gap-3 sm:gap-6 flex-shrink-0">
+            {/* 言語の切り替え。日本語が読めない人にも分かるよう JP | EN と書き、押すとすぐ切り替わる */}
+            <div className="sm:absolute sm:right-0 sm:top-3 flex items-center font-century font-bold text-sm sm:text-base" role="group" aria-label="Language / 言語">
+              {LANGUAGE_OPTIONS.filter(o => o.enabled).map((o, i) => (
+                <span key={o.value} className="flex items-center">
+                  {i > 0 && <span className="font-normal" aria-hidden="true">|</span>}
+                  <button
+                    type="button"
+                    onClick={() => handleLanguageChange(o.value)}
+                    aria-pressed={language === o.value}
+                    aria-label={o.label}
+                    className={`px-2 py-2 ${language === o.value ? 'text-black underline underline-offset-4 decoration-2' : 'text-[#808080] hover:text-black'}`}
+                  >
+                    {o.value === 'ja' ? 'JP' : o.value.toUpperCase()}
+                  </button>
                 </span>
-              </span>
-            </button>
+              ))}
+            </div>
+
+            {/* PC：ログイン ｜ 投稿 */}
+            <div className="hidden sm:flex items-center text-base lg:text-xl font-semibold tracking-[0.06em] whitespace-nowrap">
+              {currentUser && <span className="mr-4"><NotificationBell currentUser={currentUser} /></span>}
+              {currentUser ? (
+                <>
+                  <button onClick={() => setShowMyPage(true)} className="py-2 hover:underline underline-offset-8">{t(language, 'myPage')}</button>
+                  <span className="mx-4 lg:mx-6 h-4 w-px bg-black" />
+                  <button onClick={() => { signOut(); }} className="py-2 hover:underline underline-offset-8">{t(language, 'signOut')}</button>
+                </>
+              ) : (
+                <button onClick={() => setShowLoginModal(true)} className="py-2 hover:underline underline-offset-8">{t(language, 'signIn')}</button>
+              )}
+              <span className="mx-4 lg:mx-6 h-4 w-px bg-black" />
+              <button
+                onClick={() => { if (!currentUser) { setShowLoginModal(true); } else setShowAddForm(true); }}
+                className="py-2 hover:underline underline-offset-8"
+              >
+                {t(language, 'postShort')}
+              </button>
+            </div>
+
             {isAdmin(currentUser) && (
               <button
                 onClick={() => {
                   setShowAdminPanel(true);
                   fetchAllUsers().then(setAllUsers).catch(err => console.error('ユーザー一覧の取得に失敗:', err));
                 }}
-                className="p-1.5 bg-[#ede4d3] text-[#7c4a1e] rounded-lg hover:bg-[#e2d5c0] transition-colors"
+                className="p-1.5 border border-black hover:bg-[#f2f2f2]"
                 title={t(language, 'admin')}
               >
                 <Shield size={16} />
               </button>
             )}
+
+            {/* 三本線のメニュー（スマホ・PC共通） */}
+            <button
+              onClick={() => setShowNavMenu(!showNavMenu)}
+              aria-expanded={showNavMenu}
+              aria-label={t(language, 'menu')}
+              className="w-9 h-9 sm:w-12 sm:h-12 flex flex-col items-center justify-center gap-[7px] sm:gap-[11px]"
+            >
+              <span className={`block w-7 sm:w-11 h-[1.5px] sm:h-0.5 bg-black transition-transform ${showNavMenu ? 'translate-y-[8.5px] sm:translate-y-[13px] rotate-45' : ''}`} />
+              <span className={`block w-7 sm:w-11 h-[1.5px] sm:h-0.5 bg-black ${showNavMenu ? 'opacity-0' : ''}`} />
+              <span className={`block w-7 sm:w-11 h-[1.5px] sm:h-0.5 bg-black transition-transform ${showNavMenu ? '-translate-y-[8.5px] sm:-translate-y-[13px] -rotate-45' : ''}`} />
+            </button>
           </div>
+
+          {showNavMenu && (
+            <>
+            <button className="fixed inset-0 z-30 cursor-default" aria-label={t(language, 'close')} tabIndex={-1} onClick={() => setShowNavMenu(false)} />
+            <nav className="absolute right-0 top-full z-40 w-64 sm:w-80 bg-white border border-black mt-2 px-6 py-3 max-h-[70vh] overflow-y-auto">
+              {([
+                [t(language, 'home'), () => handleTabChange('home'), activeTab === 'home'],
+                [t(language, 'browse'), () => handleTabChange('search'), activeTab === 'search'],
+                [t(language, 'ranking'), () => handleTabChange('ranking'), activeTab === 'ranking'],
+                [t(language, 'trends'), () => handleTabChange('trends'), activeTab === 'trends'],
+                [t(language, 'combine'), () => setShowCombination(true), false],
+                [t(language, 'aiChat'), () => setShowChat(true), false],
+                [t(language, 'contactUs'), () => setShowContact(true), false],
+                [t(language, 'terms'), () => setShowLegal('terms'), false],
+                [t(language, 'privacyPolicy'), () => setShowLegal('privacy'), false],
+              ] as [string, () => void, boolean][]).map(([label, go, current]) => (
+                <button
+                  key={label}
+                  onClick={() => { go(); setShowNavMenu(false); }}
+                  className={`block w-full text-left py-3 text-base font-semibold tracking-[0.06em] border-b border-[#cccccc] last:border-0 hover:pl-2 transition-all ${current ? 'underline underline-offset-8' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            </>
+          )}
         </div>
       </header>
 
-      {/* PC Hamburger Navigation */}
-      <div className="hidden sm:block bg-[#faf7f2] border-b border-[#e2d5c0]">
-        <div className="max-w-7xl mx-auto px-8 flex items-center justify-between py-2">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowNavMenu(!showNavMenu)}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-[#7c4a1e] hover:bg-[#f5ede0] transition-colors"
-            >
-              {showNavMenu ? <XIcon size={20} /> : <Menu size={20} />}
-              <span className="text-sm font-medium">{t(language, 'menu')}</span>
-            </button>
-            {activeTab !== 'home' && (
-              <button
-                onClick={() => handleTabChange('home')}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-[#7c4a1e] hover:bg-[#f5ede0] transition-colors text-sm"
-              >
-                <ChevronLeft size={16} />
-                {t(language, 'backToHome')}
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {currentUser && <NotificationBell currentUser={currentUser} />}
-            {currentUser ? (
-              <>
-                <span className="text-sm text-[#7c4a1e] font-medium hidden md:block">{currentUser.nickname}</span>
-                <button
-                  onClick={() => setShowMyPage(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#ede4d3] text-[#3d1f00] rounded-lg hover:bg-[#e2d5c0] transition-colors text-sm whitespace-nowrap flex-shrink-0"
-                >
-                  <UserIcon size={16} />
-                  {t(language, 'myPage')}
-                </button>
-                <button
-                  onClick={() => { signOut(); }}
-                  className="flex items-center gap-1 px-3 py-2 text-[#a07850] hover:text-[#3d1f00] text-xs border border-[#e2d5c0] rounded-lg whitespace-nowrap flex-shrink-0"
-                >
-                  {t(language, 'signOut')}
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => setShowLoginModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-[#ede4d3] text-[#3d1f00] rounded-lg hover:bg-[#e2d5c0] transition-colors text-sm whitespace-nowrap flex-shrink-0"
-              >
-                <UserIcon size={16} />
-                {t(language, 'signIn')}
-              </button>
-            )}
-            <button
-              onClick={() => { if (!currentUser) { setShowLoginModal(true); } else setShowAddForm(true); }}
-              className="flex items-center gap-2 px-4 py-2 bg-[#7c4a1e] text-white rounded-lg hover:bg-[#3d1f00] transition-colors text-sm ml-2 whitespace-nowrap flex-shrink-0"
-            >
-              <Plus size={16} />
-              {t(language, 'post')}
-            </button>
-          </div>
-        </div>
-        {/* Dropdown menu */}
-        {showNavMenu && (
-          <div className="border-t border-[#e2d5c0] bg-white shadow-lg absolute left-0 right-0 z-40">
-            <div className="max-w-7xl mx-auto px-8 py-3 flex flex-wrap items-center gap-1">
-              {[
-                { tab: 'home' as const, icon: <Home size={16} />, label: t(language, 'home') },
-                { tab: 'search' as const, icon: <Grid size={16} />, label: t(language, 'browse') },
-                { tab: 'trends' as const, icon: <TrendingUp size={16} />, label: t(language, 'trends') },
-              ].map(({ tab, icon, label }) => (
-                <button
-                  key={tab}
-                  onClick={() => { handleTabChange(tab); setShowNavMenu(false); }}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-xl transition-colors ${activeTab === tab ? 'bg-[#f5ede0] text-[#3d1f00] font-semibold' : 'text-[#a07850] hover:bg-[#fdf5ea] hover:text-[#3d1f00]'}`}
-                >
-                  {icon}
-                  <span className="text-sm">{label}</span>
-                </button>
-              ))}
-              <button
-                onClick={() => { setShowChat(true); setShowNavMenu(false); }}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl text-[#a07850] hover:bg-[#fdf5ea] hover:text-[#3d1f00] transition-colors"
-              >
-                <MessageCircle size={16} />
-                <span className="text-sm">{t(language, 'aiChat')}</span>
-              </button>
-              <button
-                onClick={() => { setShowCombination(true); setShowNavMenu(false); }}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl text-[#a07850] hover:bg-[#fdf5ea] hover:text-[#3d1f00] transition-colors"
-              >
-                <Sparkles size={16} />
-                <span className="text-sm">{t(language, 'combine')}</span>
-              </button>
-              <button
-                onClick={() => { setShowContact(true); setShowNavMenu(false); }}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl text-[#a07850] hover:bg-[#fdf5ea] hover:text-[#3d1f00] transition-colors"
-              >
-                <Mail size={16} />
-                <span className="text-sm">{t(language, 'contactUs')}</span>
-              </button>
-              <button
-                onClick={() => { setShowLegal('terms'); setShowNavMenu(false); }}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl text-[#a07850] hover:bg-[#fdf5ea] hover:text-[#3d1f00] transition-colors"
-              >
-                <ScrollText size={16} />
-                <span className="text-sm">{t(language, 'terms')}</span>
-              </button>
-              <button
-                onClick={() => { setShowLegal('privacy'); setShowNavMenu(false); }}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl text-[#a07850] hover:bg-[#fdf5ea] hover:text-[#3d1f00] transition-colors"
-              >
-                <ShieldCheck size={16} />
-                <span className="text-sm">{t(language, 'privacy')}</span>
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* スマホでは下のメニューに隠れないよう、下に余白をとる */}
-      <main className="px-4 pt-4 pb-36 sm:px-8 sm:py-6 bg-[#faf7f2]">
+      <main className="px-4 pt-6 pb-36 sm:px-10 lg:px-16 sm:pt-12 sm:pb-12 bg-white">
 
-        {activeTab === 'home' && !committedSearch && (
-          <div className="mb-8">
-            {/* Hero Section */}
-            <div className="relative rounded-2xl overflow-hidden mb-4 h-40 sm:h-64 bg-[#3d1f00]">
-              <img
-                src="https://images.unsplash.com/photo-1506368249639-73a05d6f6488?w=1200&h=400&fit=crop"
-                alt="Hero"
-                className="w-full h-full object-cover opacity-30 mix-blend-luminosity"
-              />
-              <div className="absolute inset-0 flex flex-col justify-end px-5 pb-5 sm:px-8 sm:pb-8">
-                <span className="text-[10px] sm:text-xs text-[#c17f3a] tracking-[3px] uppercase mb-2">Discover · Share · Taste</span>
-                <h2 className="text-xl sm:text-3xl font-bold text-white leading-tight mb-3">
-                  {t(language, 'heroTitle')}
-                </h2>
-                <div className="hidden sm:flex relative w-full max-w-lg">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a07850]" size={18} />
-                  <input
-                    type="text"
-                    placeholder={t(language, 'searchPlaceholderFull')}
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="w-full pl-11 pr-24 py-2.5 rounded-lg text-[#3d1f00] bg-[#faf7f2] border border-[#c17f3a] focus:outline-none focus:ring-2 focus:ring-[#c17f3a] text-sm"
-                  />
-                  <button
-                    onClick={handleSearch}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-[#7c4a1e] text-white text-sm rounded-md hover:bg-[#3d1f00] transition-colors"
-                  >
-                    {t(language, 'searchBtn')}
-                  </button>
-                </div>
-              </div>
+        {/* 題名と検索欄（ホームと調味料一覧で共通） */}
+        {(activeTab === 'home' || activeTab === 'search') && (
+          <div className="mb-10 sm:mb-16 flex flex-col lg:flex-row lg:items-end gap-5 lg:gap-24">
+            <div className="flex-shrink-0">
+              <p className="!font-[family-name:var(--font-mincho)] text-2xl sm:text-[40px] font-semibold tracking-[0.06em] leading-tight">{t(language, 'heroTitle').replace('\n', language === 'ja' ? '' : ' ')}</p>
+              <p className="!font-[family-name:var(--font-century)] font-bold text-sm sm:text-xl tracking-normal mt-1">DISCOVER · SHARE · TASTE</p>
             </div>
-
-            {/* Search Bar (SP only) */}
-            <div className="sm:hidden mb-4">
-              <div className="flex gap-2 mb-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a07850]" size={15} />
-                  <input
-                    type="text"
-                    placeholder={t(language, 'searchPlaceholderFull')}
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#e2d5c0] text-[#3d1f00] focus:outline-none focus:ring-2 focus:ring-[#c17f3a] text-sm"
-                  />
-                </div>
-                <button
-                  onClick={handleSearch}
-                  className="px-4 py-2.5 bg-[#7c4a1e] text-white rounded-xl hover:bg-[#3d1f00] transition-colors text-sm font-medium"
-                >
+            <div className="flex-1 min-w-0">
+              <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }} className="flex border border-black h-12">
+                <input
+                  type="text"
+                  placeholder={t(language, 'searchPlaceholderFull')}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="flex-1 min-w-0 px-4 sm:px-5 bg-white text-base text-black placeholder:text-[#808080] focus:outline-none focus:bg-[#f7f7f7]"
+                />
+                <button type="submit" className="px-5 sm:px-12 border-l border-black font-semibold tracking-[0.06em] whitespace-nowrap hover:bg-black hover:text-white transition-colors">
                   {t(language, 'searchBtn')}
                 </button>
-                <button
-                  onClick={() => handleTabChange('ranking')}
-                  className="flex items-center gap-1 px-3 py-2.5 bg-[#fdf5ea] border border-[#c17f3a] text-[#7c4a1e] rounded-xl hover:bg-[#f5ede0] transition-colors text-sm font-medium flex-shrink-0"
-                  title={t(language, 'ranking')}
-                >
-                  <Trophy size={15} className="text-[#c17f3a]" />
-                </button>
-                {/* 組み合わせはここから。トレンドは下部タブに移した（トレンドを目立たせるため入れ替え） */}
-                <button
-                  onClick={() => setShowCombination(true)}
-                  className="flex items-center gap-1 px-3 py-2.5 bg-[#fdf5ea] border border-[#c17f3a] text-[#7c4a1e] rounded-xl hover:bg-[#f5ede0] transition-colors text-sm font-medium flex-shrink-0"
-                  title={t(language, 'combine')}
-                >
-                  <Sparkles size={15} className="text-[#c17f3a]" />
-                </button>
-              </div>
+              </form>
               {committedSearch && (
-                <button
-                  onClick={handleSearchClear}
-                  className="mt-2 text-xs text-[#a07850] hover:text-[#3d1f00]"
-                >
+                <button onClick={handleSearchClear} className="mt-2 text-xs text-[#666666] hover:text-black">
                   ✕ {t(language, 'clearSearch', { term: committedSearch })}
                 </button>
               )}
             </div>
+          </div>
+        )}
 
-            {/* Ranking mini-widget */}
+        {activeTab === 'home' && !committedSearch && (
+          <div>
+            {/* ランキング（リピート度の平均が高い順。同じなら投稿の多い方を上に） */}
             {aggregatedCondiments.length > 0 && (
-              <div className="mb-6 bg-white rounded-2xl border border-[#e2d5c0] overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-[#e2d5c0] bg-[#faf7f2] flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Trophy size={14} className="text-[#c17f3a]" />
-                    <span className="text-xs font-bold text-[#3d1f00] tracking-wide">{t(language, 'top3Liked')}</span>
-                  </div>
-                  <button onClick={() => handleTabChange('ranking')} className="text-[10px] text-[#c17f3a] hover:text-[#7c4a1e] font-medium">
-                    {t(language, 'seeAll')}
-                  </button>
-                </div>
-                <div className="divide-y divide-[#f0e8de]">
-                  {[...aggregatedCondiments].sort((a, b) => b.averageRepeatRating - a.averageRepeatRating).slice(0, 3).map((agg, i) => (
-                    <button
-                      key={agg.name}
-                      onClick={() => setSelectedAggregated(agg)}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#fdf5ea] transition-colors text-left"
-                    >
-                      <span className="text-base font-bold w-6 text-center flex-shrink-0">
-                        {i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}
+              <section className="mb-12 sm:mb-20">
+                <SectionTitle action={
+                  <button onClick={() => handleTabChange('ranking')} className="text-xs sm:text-base font-semibold whitespace-nowrap hover:underline underline-offset-4">{t(language, 'seeAll')}</button>
+                }>{t(language, 'ranking')}</SectionTitle>
+                <div className="mt-6 sm:mt-12 grid grid-cols-3 gap-3 sm:gap-10 lg:px-16">
+                  {[...aggregatedCondiments].sort((a, b) => b.averageRepeatRating - a.averageRepeatRating || b.postCount - a.postCount).slice(0, 3).map((agg, i) => (
+                    <button key={agg.name} onClick={() => setSelectedAggregated(agg)} className="group flex flex-col-reverse justify-end sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-5 text-left min-w-0">
+                      <span className="block min-w-0 sm:flex-1">
+                        <span className="flex items-baseline gap-1 sm:gap-2">
+                          <span className="font-century font-bold text-4xl sm:text-6xl lg:text-[88px] leading-none tracking-normal">{i + 1}</span>
+                          <span className="font-semibold text-base sm:text-2xl lg:text-[34px]">{language === 'ja' ? '位' : ['st', 'nd', 'rd'][i]}</span>
+                        </span>
+                        <span className="block mt-2 sm:mt-6 font-semibold text-[13px] sm:text-lg lg:text-[22px] leading-snug group-hover:underline underline-offset-4 line-clamp-3 sm:line-clamp-2">{agg.name}</span>
+                        <span className="block mt-1 sm:mt-3 text-[11px] sm:text-base font-semibold min-h-[1.5em]">{agg.origin}</span>
                       </span>
                       {agg.representativeImage && (
-                        <img src={agg.representativeImage} alt={agg.name} className="w-9 h-9 rounded-lg object-cover flex-shrink-0" />
+                        <img src={agg.representativeImage} alt="" className="w-full h-32 sm:w-[44%] sm:h-auto sm:max-h-72 object-contain sm:object-bottom flex-shrink-0" />
                       )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-[#3d1f00] truncate">{agg.name}</p>
-                        <p className="text-[10px] text-[#a07850]">{agg.origin}</p>
-                      </div>
-                      <div className="flex items-center gap-0.5 flex-shrink-0">
-                        <Star size={11} className="text-[#c17f3a] fill-[#c17f3a]" />
-                        <span className="text-xs font-bold text-[#7c4a1e]">{agg.averageRepeatRating.toFixed(1)}</span>
-                      </div>
                     </button>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
-            {/* Category Section */}
-            <div className="mb-7">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="text-sm font-bold text-[#3d1f00] tracking-wide">{t(language, 'browseByCategory')}</span>
-                <div className="flex-1 h-px bg-[#e2d5c0]" />
+            {/* カテゴリ：調味料をのせたさじを並べる（スマホは横に送れる） */}
+            <section className="mb-12 sm:mb-20">
+              <SectionTitle>{t(language, 'browseByCategory')}</SectionTitle>
+              <div className="mt-6 sm:mt-10 -mx-4 px-4 sm:mx-0 sm:px-0 flex lg:grid lg:grid-cols-14 gap-1 overflow-x-auto scrollbar-hide">
+                {['醤油', '味噌', '塩', '酢', '油', 'スパイス', 'ソース', '砂糖', 'ドレッシング', 'タレ', 'だし', '辛味', 'ハーブ', '柑橘'].map((category) => (
+                  <button
+                    key={category}
+                    onClick={() => { setFilterCategory(category); handleTabChange('search'); }}
+                    className="group flex flex-col items-center gap-2 sm:gap-4 flex-shrink-0 w-[62px] sm:w-20 lg:w-auto min-w-0"
+                  >
+                    <CategorySpoon category={category} className="w-[52px] sm:w-[68px] lg:w-full max-w-[120px] h-auto transition-transform duration-300 group-hover:-translate-y-2" />
+                    <span className={`${language === 'ja' ? 'text-[13px] lg:text-[clamp(12px,1.15vw,21px)]' : 'text-[11px] lg:text-[clamp(10px,0.9vw,16px)]'} font-semibold tracking-normal text-center whitespace-nowrap`}>{t(language, CATEGORY_KEYS[category])}</span>
+                  </button>
+                ))}
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                {['醤油', '味噌', '塩', '酢', '油', 'スパイス', 'ソース', '砂糖', 'ドレッシング', 'タレ', 'だし', '辛味', 'ハーブ', '柑橘'].map((category) => {
-                  return (
-                    <button
-                      key={category}
-                      onClick={() => { setFilterCategory(category); handleTabChange('search'); }}
-                      className="flex flex-col items-center gap-1.5 flex-shrink-0 group"
-                    >
-                      <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#fdf5ea] border border-[#e2d5c0] group-hover:border-[#c17f3a] transition-colors flex items-center justify-center p-1.5">
-                        <CategoryIllustration category={category} className="w-full h-full" />
-                      </div>
-                      <span className="text-xs font-medium text-[#7c4a1e] group-hover:text-[#3d1f00] transition-colors">{t(language, CATEGORY_KEYS[category])}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            </section>
 
-            {/* Section heading */}
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-sm font-bold text-[#3d1f00] tracking-wide">{t(language, 'latestCondiments')}</span>
-              <div className="flex-1 h-px bg-[#e2d5c0]" />
-            </div>
+            <div className="mb-6 sm:mb-14"><SectionTitle>{t(language, 'latestCondiments')}</SectionTitle></div>
           </div>
         )}
 
@@ -1237,7 +1113,8 @@ export default function App() {
 
         {activeTab === 'search' && (
           (filterCategory === 'すべて' && !filterOrigin && !filterPurchase && !filterDish) ? (
-            <CategoryGrid
+            // 検索中は、結果がすぐ見えるようカテゴリ一覧を出さない
+            !committedSearch && <CategoryGrid
               selectedCategory={filterCategory}
               onSelectCategory={setFilterCategory}
               language={language}
@@ -1246,19 +1123,19 @@ export default function App() {
             // カテゴリ・産地・購入場所のどれかで絞り込み中は、カテゴリ一覧を挟まず
             // 「何で絞り込んでいるか」だけ示して、すぐ下に結果を並べる。
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#fdf5ea] border border-[#e2d5c0] flex items-center justify-center p-1 flex-shrink-0">
+              <div className="w-14 h-20 overflow-hidden flex items-center justify-center p-1 flex-shrink-0">
                 {filterOrigin ? (
-                  <MapPin size={20} className="text-[#c17f3a]" />
+                  <MapPin size={20} className="text-[#000000]" />
                 ) : filterPurchase ? (
-                  <ShoppingBag size={20} className="text-[#c17f3a]" />
+                  <ShoppingBag size={20} className="text-[#000000]" />
                 ) : filterDish ? (
-                  <Utensils size={20} className="text-[#c17f3a]" />
+                  <Utensils size={20} className="text-[#000000]" />
                 ) : (
-                  <CategoryIllustration category={filterCategory} className="w-full h-full" />
+                  <CategorySpoon category={filterCategory} variant="bowl" className="h-full w-auto" />
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold text-[#a07850] uppercase tracking-wide">
+                <p className="text-[10px] font-bold text-[#666666] uppercase tracking-wide">
                   {filterOrigin
                     ? t(language, 'origin')
                     : filterPurchase
@@ -1267,7 +1144,7 @@ export default function App() {
                         ? t(language, 'recommendedDishes')
                         : t(language, 'browseByCategory')}
                 </p>
-                <p className="text-base font-bold text-[#3d1f00] truncate">
+                <p className="text-base font-bold text-[#000000] truncate">
                   {filterOrigin
                     ? filterOrigin
                     : filterPurchase
@@ -1277,7 +1154,7 @@ export default function App() {
                       : CATEGORY_KEYS[filterCategory]
                         ? t(language, CATEGORY_KEYS[filterCategory])
                         : filterCategory}
-                  <span className="ml-2 text-xs font-normal text-[#a07850]">
+                  <span className="ml-2 text-xs font-normal text-[#666666]">
                     {language === 'ja'
                       ? `${filteredAggregated.length}件`
                       : `${filteredAggregated.length} items`}
@@ -1292,7 +1169,7 @@ export default function App() {
                     setFilterCategory('すべて');
                   }
                 }}
-                className="ml-auto flex-shrink-0 px-3 py-2 text-xs rounded-xl border border-[#c17f3a] text-[#7c4a1e] hover:bg-[#fdf5ea] transition-colors"
+                className="ml-auto flex-shrink-0 px-3 py-2 text-xs rounded-xl border border-[#000000] text-[#1a1a1a] hover:bg-[#f7f7f7] transition-colors"
               >
                 {filterOrigin || filterPurchase || filterDish
                   ? t(language, 'clearFilter')
@@ -1328,14 +1205,14 @@ export default function App() {
                   setShowAddForm(true);
                 }
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c4a1e] text-white rounded-lg hover:bg-[#3d1f00] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a1a1a] text-white rounded-lg hover:bg-[#000000] transition-colors"
             >
               <Plus size={20} />
               {t(language, 'firstCondiment')}
             </button>
           </div>
         ) : (
-          <div className="grid gap-3 sm:gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid gap-x-5 gap-y-10 sm:gap-x-12 lg:gap-x-[6.5%] sm:gap-y-16 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {(activeTab === 'home' && !committedSearch
               // 「最新の調味料」なので、いちばん新しい投稿があった調味料から順に並べる
               // （以前は好みのカテゴリを先にしていたため、古い投稿が上に来ていた）
@@ -1360,107 +1237,72 @@ export default function App() {
           </div>
         )}
 
-        {/* Map and Community Section */}
         {activeTab === 'home' && !committedSearch && (
-          <div className="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2">
-            {/* Map Section */}
-            <div className="bg-white rounded-2xl border border-[#e2d5c0] p-5 overflow-hidden relative">
-              <div className="absolute top-0 left-0 w-1 h-full bg-[#7c4a1e] rounded-l-2xl" />
-              <h3 className="text-sm font-bold text-[#3d1f00] mb-3 flex items-center gap-2 pl-2">
-                <MapPin size={16} className="text-[#c17f3a]" />
-                {t(language, 'worldMap')}
-              </h3>
-              <div className="aspect-video rounded-lg overflow-hidden relative z-0">
-                <CondimentMap
-                  condiments={condiments}
-                  language={language}
-                  onSelectCondiment={setSelectedCondiment}
-                />
+          <>
+            {filteredAggregated.length > 8 && (
+              <div className="mt-14 sm:mt-24 text-center">
+                <button onClick={() => handleTabChange('search')} className="px-4 py-2 text-lg sm:text-[30px] font-semibold tracking-[0.06em] hover:underline underline-offset-8">
+                  {t(language, 'viewAllTypes', { count: aggregatedCondiments.length })}
+                </button>
               </div>
-              <p className="text-xs text-[#7c4a1e] mt-3 pl-2">
-                {t(language, 'worldMapDesc')}
-              </p>
-            </div>
+            )}
 
-            {/* Community Section */}
-            <div className="bg-[#fdf5ea] border border-[#e8d5b0] rounded-2xl p-5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-[#c17f3a]/10 -translate-y-8 translate-x-8" />
-              <h3 className="text-sm font-bold text-[#3d1f00] mb-2 flex items-center gap-2">
-                <Users size={16} className="text-[#c17f3a]" />
-                {t(language, 'joinCommunity')}
-              </h3>
-              <p className="text-xs text-[#7c4a1e] mb-4">
-                {language === 'ja'
-                  ? 'お気に入りの調味料をシェアしましょう'
-                  : 'Share your favorite condiments'}
-              </p>
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                <div className="bg-white border border-[#e2d5c0] rounded-xl p-3 text-center">
-                  <p className="text-lg font-bold text-[#3d1f00]">{condiments.length}</p>
-                  <p className="text-[10px] text-[#7c4a1e]">{t(language, 'totalPostsLabel')}</p>
+            {/* 調味料MAP ｜ コミュニティ */}
+            <div className="mt-10 sm:mt-14 border-t border-black pt-10 sm:pt-16 grid lg:grid-cols-[5fr_3fr] gap-12 lg:gap-0">
+              <section className="lg:pr-12 lg:border-r border-black">
+                <h2 className="text-lg sm:text-[28px] font-semibold tracking-[0.06em]">
+                  {language === 'ja' ? <>調味料 <span className="font-century font-bold tracking-normal">MAP</span></> : <span className="font-century font-bold tracking-normal">Condiment MAP</span>}
+                </h2>
+                <div className="mt-4 h-72 sm:h-[460px] relative z-0">
+                  <CondimentMap condiments={condiments} language={language} onSelectCondiment={setSelectedCondiment} />
                 </div>
-                <div className="bg-white border border-[#e2d5c0] rounded-xl p-3 text-center">
-                  <p className="text-lg font-bold text-[#3d1f00]">{aggregatedCondiments.length}</p>
-                  <p className="text-[10px] text-[#7c4a1e]">{t(language, 'condimentTypes')}</p>
+              </section>
+              <section className="lg:pl-12 flex flex-col items-center text-center">
+                <h2 className="text-lg sm:text-[28px] font-semibold tracking-[0.06em]">{language === 'ja' ? 'コミュニティ' : 'Community'}</h2>
+                <p className="mt-4 sm:mt-8 text-sm sm:text-base">
+                  {language === 'ja' ? 'あなたのお気に入りの調味料をシェアしてください' : 'Share your favorite condiments'}
+                </p>
+                <div className="mt-8 sm:mt-12 w-full max-w-md grid grid-cols-2 divide-x divide-black">
+                  <div className="py-6 sm:py-14">
+                    <span className="block text-sm sm:text-base font-semibold">{t(language, 'totalPostsLabel')}</span>
+                    <span className="block font-century font-bold text-5xl sm:text-[64px] leading-tight tracking-normal">{condiments.length}</span>
+                  </div>
+                  <div className="py-6 sm:py-14">
+                    <span className="block text-sm sm:text-base font-semibold">{t(language, 'condimentTypes')}</span>
+                    <span className="block font-century font-bold text-5xl sm:text-[64px] leading-tight tracking-normal">{aggregatedCondiments.length}</span>
+                  </div>
                 </div>
-              </div>
-              <button
-                onClick={() => { if (!currentUser) setShowLoginModal(true); else setShowAddForm(true); }}
-                className="w-full py-2.5 bg-[#7c4a1e] text-white rounded-lg hover:bg-[#3d1f00] transition-colors text-sm font-medium"
-              >
-                {t(language, 'postNow')}
-              </button>
+                <button
+                  onClick={() => { if (!currentUser) setShowLoginModal(true); else setShowAddForm(true); }}
+                  className="mt-8 sm:mt-10 px-6 py-3 text-xl sm:text-[30px] font-semibold tracking-[0.06em] border-b-2 border-black hover:bg-black hover:text-white transition-colors"
+                >
+                  {language === 'ja' ? 'いますぐ投稿する' : t(language, 'postNow')}
+                </button>
+              </section>
             </div>
-          </div>
+          </>
         )}
 
-        {activeTab === 'home' && !committedSearch && filteredAggregated.length > 8 && (
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => handleTabChange('search')}
-              className="px-6 py-2.5 bg-white border border-[#e2d5c0] text-[#7c4a1e] rounded-lg hover:bg-[#fdf5ea] transition-colors text-sm font-medium"
-            >
-              {t(language, 'viewAllTypes', { count: aggregatedCondiments.length })}
-            </button>
+        <footer className="mt-14 sm:mt-24">
+          <div className="border-y border-black py-5 sm:py-6 flex items-center justify-center flex-wrap gap-y-2 [&>button]:text-[11.5px] sm:[&>button]:text-base font-semibold tracking-normal sm:tracking-[0.04em]">
+            <button onClick={() => setShowContact(true)} className="px-2.5 sm:px-8 py-1 whitespace-nowrap hover:underline underline-offset-4">{t(language, 'contactUs')}</button>
+            <span className="h-4 w-px bg-black" />
+            <button onClick={() => setShowLegal('terms')} className="px-2.5 sm:px-8 py-1 whitespace-nowrap hover:underline underline-offset-4">{t(language, 'terms')}</button>
+            <span className="h-4 w-px bg-black" />
+            <button onClick={() => setShowLegal('privacy')} className="px-2.5 sm:px-8 py-1 whitespace-nowrap hover:underline underline-offset-4">{t(language, 'privacyPolicy')}</button>
           </div>
-        )}
-
-        <div className="mt-6 text-center text-xs text-gray-400">
-          {t(language, 'totalPosts', { count: condiments.length })} / {t(language, 'totalTypes', { count: aggregatedCondiments.length })}
-        </div>
-        <div className="mt-2 flex items-center justify-center flex-wrap gap-x-4 gap-y-1 text-xs text-[#a07850]">
-          <button
-            onClick={() => setShowContact(true)}
-            className="inline-flex items-center gap-1 hover:text-[#3d1f00] transition-colors"
-          >
-            <Mail size={12} />
-            {t(language, 'contactUs')}
-          </button>
-          <button
-            onClick={() => setShowLegal('terms')}
-            className="inline-flex items-center gap-1 hover:text-[#3d1f00] transition-colors"
-          >
-            <ScrollText size={12} />
-            {t(language, 'terms')}
-          </button>
-          <button
-            onClick={() => setShowLegal('privacy')}
-            className="inline-flex items-center gap-1 hover:text-[#3d1f00] transition-colors"
-          >
-            <ShieldCheck size={12} />
-            {t(language, 'privacyPolicy')}
-          </button>
-        </div>
+          <img src={withBase('/design/logo-doman.svg')} alt="道満調味料研究所" width={294} height={134} className="mx-auto my-12 sm:my-28 w-48 sm:w-[290px] h-auto" />
+        </footer>
       </main>
 
       {/* スマホの下のメニュー。押しやすいよう大きめにし、検索はホーム上部の検索欄に任せて外した。
           「投稿の場所が分かりにくい」という声があったので、投稿は真ん中の大きな丸いボタンにする */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-[#faf7f2] border-t border-[#e2d5c0] z-40 safe-area-bottom sm:hidden shadow-[0_-2px_10px_rgba(61,31,0,0.08)]">
+      <nav className="fixed bottom-0 left-0 right-0 bg-[#ffffff] border-t border-black z-40 safe-area-bottom sm:hidden ">
         <div className="grid grid-cols-5 items-end max-w-md mx-auto px-1">
           <button
             onClick={() => handleTabChange('home')}
             className={`flex flex-col items-center gap-1 pt-3 pb-1 transition-colors ${
-              activeTab === 'home' ? 'text-[#3d1f00]' : 'text-[#a07850] hover:text-[#7c4a1e]'
+              activeTab === 'home' ? 'text-[#000000]' : 'text-[#666666] hover:text-[#1a1a1a]'
             }`}
           >
             <Home size={24} strokeWidth={activeTab === 'home' ? 2.4 : 2} />
@@ -1470,7 +1312,7 @@ export default function App() {
           <button
             onClick={() => handleTabChange('trends')}
             className={`flex flex-col items-center gap-1 pt-3 pb-1 transition-colors ${
-              activeTab === 'trends' ? 'text-[#3d1f00]' : 'text-[#a07850] hover:text-[#7c4a1e]'
+              activeTab === 'trends' ? 'text-[#000000]' : 'text-[#666666] hover:text-[#1a1a1a]'
             }`}
           >
             <TrendingUp size={24} strokeWidth={activeTab === 'trends' ? 2.4 : 2} />
@@ -1490,15 +1332,15 @@ export default function App() {
             className="flex flex-col items-center gap-1 pb-1 -mt-5"
             aria-label={t(language, 'post')}
           >
-            <span className="w-16 h-16 rounded-full bg-[#7c4a1e] text-white flex items-center justify-center shadow-lg ring-4 ring-[#faf7f2] active:scale-95 transition-transform">
+            <span className="w-16 h-16 rounded-full bg-black text-white flex items-center justify-center ring-4 ring-white active:scale-95 transition-transform">
               <Plus size={32} strokeWidth={2.6} />
             </span>
-            <span className="text-[11px] font-bold text-[#7c4a1e]">{t(language, 'post')}</span>
+            <span className="text-[11px] font-bold text-[#1a1a1a]">{t(language, 'post')}</span>
           </button>
 
           <button
             onClick={() => setShowChat(true)}
-            className="flex flex-col items-center gap-1 pt-3 pb-1 text-[#a07850] hover:text-[#7c4a1e] transition-colors"
+            className="flex flex-col items-center gap-1 pt-3 pb-1 text-[#666666] hover:text-[#1a1a1a] transition-colors"
           >
             {/* 以前はアイコン右上に装飾のオレンジ色の点があったが、
                 未読通知があるように見えるため削除した */}
@@ -1511,7 +1353,7 @@ export default function App() {
               if (currentUser) setShowMyPage(true);
               else setShowLoginModal(true);
             }}
-            className="flex flex-col items-center gap-1 pt-3 pb-1 text-[#a07850] hover:text-[#7c4a1e] transition-colors"
+            className="flex flex-col items-center gap-1 pt-3 pb-1 text-[#666666] hover:text-[#1a1a1a] transition-colors"
           >
             <UserIcon size={24} />
             <span className="text-[11px] font-bold">{t(language, 'myPage')}</span>

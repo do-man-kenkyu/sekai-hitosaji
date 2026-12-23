@@ -129,7 +129,7 @@ export function Comments({ condimentId, currentUser, language }: Props) {
     return (
       <div className={`${depth > 0 ? 'ml-8 border-l-2 border-gray-100 pl-4' : ''}`}>
         <div className="flex gap-3 py-3">
-          <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-semibold text-sm flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-700 font-semibold text-sm flex-shrink-0">
             {comment.profiles?.nickname?.[0] ?? '?'}
           </div>
           <div className="flex-1 min-w-0">
@@ -139,7 +139,7 @@ export function Comments({ condimentId, currentUser, language }: Props) {
               {depth === 0 && (
                 <button
                   onClick={() => setReplyTo({ id: comment.id, nickname: comment.profiles?.nickname ?? unknown })}
-                  className="text-xs text-[#c17f3a] hover:text-[#7c4a1e] flex items-center gap-1 ml-auto"
+                  className="text-xs text-[#000000] hover:text-[#1a1a1a] flex items-center gap-1 ml-auto"
                 >
                   <CornerDownRight size={12} />{t(language, 'commentReply')}
                 </button>
@@ -155,7 +155,7 @@ export function Comments({ condimentId, currentUser, language }: Props) {
             {isTranslatable && (
               <button
                 onClick={() => setShowOriginal(prev => ({ ...prev, [comment.id]: !viewingOriginal }))}
-                className="mt-1 text-[11px] text-[#a07850] hover:text-[#7c4a1e] flex items-center gap-1"
+                className="mt-1 text-[11px] text-[#666666] hover:text-[#1a1a1a] flex items-center gap-1"
               >
                 <Languages size={11} />
                 {viewingOriginal
@@ -173,7 +173,7 @@ export function Comments({ condimentId, currentUser, language }: Props) {
   return (
     <div className="mt-6 border-t pt-6">
       <h3 className="font-semibold text-base mb-4 flex items-center gap-2">
-        <MessageCircle size={18} className="text-orange-500" />
+        <MessageCircle size={18} className="text-neutral-900" />
         {t(language, 'commentsTitle')}
         <span className="text-sm font-normal text-gray-400">
           ({comments.reduce((acc, c) => acc + 1 + (c.replies?.length ?? 0), 0)})
@@ -193,7 +193,7 @@ export function Comments({ condimentId, currentUser, language }: Props) {
       {currentUser ? (
         <form onSubmit={handleSubmit} className="mt-4">
           {replyTo && (
-            <div className="mb-2 flex items-center gap-2 text-sm text-blue-600 bg-blue-50 rounded-lg px-3 py-2">
+            <div className="mb-2 flex items-center gap-2 text-sm text-neutral-700 bg-neutral-100 rounded-lg px-3 py-2">
               <CornerDownRight size={14} />
               <span>{t(language, 'commentReplyingTo', { nickname: replyTo.nickname })}</span>
               <button type="button" onClick={() => setReplyTo(null)} className="ml-auto text-gray-400 hover:text-gray-600">✕</button>
@@ -205,12 +205,12 @@ export function Comments({ condimentId, currentUser, language }: Props) {
               onChange={e => setNewComment(e.target.value)}
               placeholder={t(language, 'commentPlaceholder')}
               maxLength={500}
-              className="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-orange-400"
+              className="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-900"
             />
             <button
               type="submit"
               disabled={submitting || !newComment.trim()}
-              className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-1 text-sm"
+              className="bg-neutral-900 hover:bg-neutral-700 text-white px-4 py-2 rounded-lg flex items-center gap-1 text-sm"
             >
               {submitting ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             </button>

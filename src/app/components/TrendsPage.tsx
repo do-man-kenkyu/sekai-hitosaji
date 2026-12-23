@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  TrendingUp, Star, MapPin, Flame, Crown, Utensils, BarChart2, Search,
-  Newspaper, ExternalLink
-} from 'lucide-react';
+import { TrendingUp, MapPin, Flame, Crown, Utensils, BarChart2, Search, Newspaper, ExternalLink } from 'lucide-react';
+import { Asterisk as Star } from './Asterisk';
 import { Condiment } from '../types';
 import { Language, t } from '../i18n/translations';
 import { withBase } from '../assetPath';
@@ -99,33 +97,33 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
     {
       id: 'top-rated',
       title: isJa ? '高評価ランキング' : 'Top Rated',
-      icon: <Crown size={28} className="text-amber-600" />,
+      icon: <Crown size={28} className="text-neutral-700" />,
       bgColor: 'bg-white',
-      iconBg: 'bg-amber-100',
+      iconBg: 'bg-neutral-100',
       count: topRated.length,
     },
     {
       id: 'categories',
       title: isJa ? 'カテゴリ分析' : 'Categories',
-      icon: <BarChart2 size={28} className="text-blue-600" />,
+      icon: <BarChart2 size={28} className="text-neutral-700" />,
       bgColor: 'bg-white',
-      iconBg: 'bg-blue-100',
+      iconBg: 'bg-neutral-100',
       count: categoryStats.length,
     },
     {
       id: 'popular-dishes',
       title: isJa ? '人気の料理' : 'Popular Dishes',
-      icon: <Utensils size={28} className="text-green-600" />,
+      icon: <Utensils size={28} className="text-neutral-700" />,
       bgColor: 'bg-white',
-      iconBg: 'bg-green-100',
+      iconBg: 'bg-neutral-100',
       count: dishesCount,
     },
     {
       id: 'hot-trends',
       title: isJa ? '急上昇トレンド' : 'Hot Trends',
-      icon: <Flame size={28} className="text-orange-600" />,
+      icon: <Flame size={28} className="text-neutral-700" />,
       bgColor: 'bg-white',
-      iconBg: 'bg-orange-100',
+      iconBg: 'bg-neutral-100',
     },
   ];
 
@@ -167,42 +165,42 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
             placeholder={isJa ? '検索' : 'Search'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 sm:pl-12 pr-3 py-2.5 sm:py-3 text-sm border-2 border-gray-900 rounded-lg focus:outline-none focus:border-blue-500"
+            className="w-full pl-9 sm:pl-12 pr-3 py-2.5 sm:py-3 text-sm border-2 border-gray-900 rounded-lg focus:outline-none focus:border-neutral-900"
           />
         </div>
         <button
           onClick={() => setSelectedView('cards')}
           className={`px-3 sm:px-4 py-2.5 sm:py-3 text-sm rounded-lg font-semibold whitespace-nowrap flex-shrink-0 transition-colors ${
             selectedView === 'cards'
-              ? 'bg-[#7c4a1e] text-white'
-              : 'bg-white text-gray-700 border-2 border-gray-200'
+              ? 'bg-[#1a1a1a] text-white'
+              : 'bg-white text-gray-700 border border-black'
           }`}
         >
-          🏠 {isJa ? 'ホーム' : 'Home'}
+          {isJa ? 'ホーム' : 'Home'}
         </button>
         <button
           onClick={() => setSelectedView('latest')}
           className={`px-3 sm:px-4 py-2.5 sm:py-3 text-sm rounded-lg font-semibold whitespace-nowrap flex-shrink-0 transition-colors ${
             selectedView === 'latest'
-              ? 'bg-[#7c4a1e] text-white'
-              : 'bg-white text-gray-700 border-2 border-gray-200'
+              ? 'bg-[#1a1a1a] text-white'
+              : 'bg-white text-gray-700 border border-black'
           }`}
         >
-          📋 {isJa ? '一覧' : 'List'}
+          {isJa ? '一覧' : 'List'}
         </button>
       </div>
 
       {/* 運営からのお知らせ */}
       {articles.length > 0 && (
         <div className="mb-6">
-          <h3 className="font-bold text-[#3d1f00] text-lg mb-3 flex items-center gap-2">
-            <Newspaper size={22} className="text-[#c17f3a]" />
+          <h3 className="font-bold text-[#000000] text-lg mb-3 flex items-center gap-2">
+            <Newspaper size={22} className="text-[#000000]" />
             {t(language, 'trendArticles')}
           </h3>
           <div className="space-y-3">
             {articles.map(article => {
               return (
-                <div key={article.id} className="bg-white rounded-2xl border border-[#e2d5c0] shadow-sm overflow-hidden">
+                <div key={article.id} className="bg-white rounded-2xl border border-[#cccccc] shadow-sm overflow-hidden">
                   {article.imageUrl && (
                     <img
                       src={withBase(article.imageUrl)}
@@ -212,8 +210,8 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
                   )}
                   <div className="p-4">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <h4 className="font-bold text-[#3d1f00] text-xl flex-1">{article.title}</h4>
-                      <span className="text-xs text-[#a07850] flex-shrink-0">
+                      <h4 className="font-bold text-[#000000] text-xl flex-1">{article.title}</h4>
+                      <span className="text-xs text-[#666666] flex-shrink-0">
                         {new Date(article.createdAt).toLocaleDateString(isJa ? 'ja-JP' : 'en-US', {
                           year: 'numeric', month: 'short', day: 'numeric',
                         })}
@@ -222,7 +220,7 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
                     {/* 本文は任意。タイトルとPDFだけの記事もある。
                         「詳しく見る」で畳まず、最初から全文を出す。 */}
                     {article.body && (
-                      <p className="text-base text-[#5c3d20] whitespace-pre-wrap leading-relaxed">
+                      <p className="text-base text-[#333333] whitespace-pre-wrap leading-relaxed">
                         {article.body}
                       </p>
                     )}
@@ -234,7 +232,7 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
                         href={article.linkUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 flex items-start gap-1.5 text-[#c17f3a] hover:text-[#7c4a1e] hover:underline"
+                        className="mt-3 flex items-start gap-1.5 text-[#000000] hover:text-[#1a1a1a] hover:underline"
                       >
                         <ExternalLink size={20} className="mt-1 flex-shrink-0" />
                         <span className="min-w-0">
@@ -260,8 +258,8 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
             onClick={() => setSelectedView('latest')}
             className="w-full bg-white rounded-2xl p-6 flex flex-col items-center justify-center gap-3 shadow-sm hover:shadow-md transition-all active:scale-95 h-40"
           >
-            <div className="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center">
-              <TrendingUp size={28} className="text-orange-600" />
+            <div className="bg-neutral-100 w-16 h-16 rounded-full flex items-center justify-center">
+              <TrendingUp size={28} className="text-neutral-700" />
             </div>
             <p className="font-bold text-gray-800">{isJa ? 'トレンド' : 'Trends'}</p>
             <p className="text-xs text-gray-500">{condiments.length}{isJa ? '件' : ' posts'}</p>
@@ -290,13 +288,13 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
                 <div className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <h4 className="font-bold text-gray-900 flex-1">{c.name}</h4>
-                    <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full shrink-0">
+                    <span className="bg-neutral-100 text-neutral-900 text-xs px-2 py-1 rounded-none shrink-0">
                       {c.category}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-600 mb-2">
                     <span className="flex items-center gap-1">
-                      <Star size={14} fill="#FBBF24" className="text-yellow-400" />
+                      <Star size={14} className="text-neutral-900" />
                       {c.repeatRating.toFixed(1)}
                     </span>
                     <span className="flex items-center gap-1">

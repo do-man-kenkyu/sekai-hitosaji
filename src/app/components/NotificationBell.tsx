@@ -72,8 +72,8 @@ export function NotificationBell({ currentUser }: Props) {
 
   const icon = (type: string) => {
     if (type === 'like') return <Heart size={14} className="text-red-400" />;
-    if (type === 'comment') return <MessageCircle size={14} className="text-blue-400" />;
-    return <CornerDownRight size={14} className="text-green-400" />;
+    if (type === 'comment') return <MessageCircle size={14} className="text-neutral-900" />;
+    return <CornerDownRight size={14} className="text-neutral-700" />;
   };
 
   const message = (n: NotificationRow) => {
@@ -122,14 +122,14 @@ export function NotificationBell({ currentUser }: Props) {
                 <li
                   key={n.id}
                   onClick={() => markRead(n.id)}
-                  className={`flex gap-3 px-4 py-3 cursor-pointer transition-colors hover:bg-gray-50 ${!n.read ? 'bg-orange-50' : ''}`}
+                  className={`flex gap-3 px-4 py-3 cursor-pointer transition-colors hover:bg-gray-50 ${!n.read ? 'bg-neutral-100' : ''}`}
                 >
                   <div className="mt-0.5">{icon(n.type)}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-gray-700 leading-snug">{message(n)}</p>
                     <p className="text-xs text-gray-400 mt-0.5">{formatDate(n.created_at)}</p>
                   </div>
-                  {!n.read && <div className="w-2 h-2 rounded-full bg-orange-400 mt-1.5 flex-shrink-0" />}
+                  {!n.read && <div className="w-2 h-2 rounded-full bg-neutral-900 mt-1.5 flex-shrink-0" />}
                 </li>
               ))}
             </ul>
