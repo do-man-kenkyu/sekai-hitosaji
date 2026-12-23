@@ -52,7 +52,7 @@ function PostCard({ post, onViewCondiment, onToggleLike, onToggleBookmark, isLik
           <img
             src={post.imageUrl}
             alt={post.name}
-            className="w-24 h-24 object-cover rounded-none cursor-pointer"
+            className="w-24 h-32 object-contain flex-shrink-0 self-start cursor-pointer"
             onClick={() => onViewCondiment(post)}
           />
         )}

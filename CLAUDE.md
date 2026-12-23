@@ -115,7 +115,7 @@ VITE_EMAILJS_PUBLIC_KEY=
 | `categoryImages.ts` | カテゴリ代表画像と絵文字フォールバック |
 | `assetPath.ts` | `withBase()`（GitHub Pages の base パス付与） |
 | `types.ts` | 共通型定義 |
-| `utils/` | `age.ts`（年齢算出）・`aggregateCondiments.ts`（同名調味料の集約）・`csv.ts`（CSV出力） |
+| `utils/` | `age.ts`（年齢算出）・`aggregateCondiments.ts`（同名調味料の集約）・`csv.ts`（CSV出力）・`dishes.ts`（おすすめ料理をカンマで1品ずつに分ける。以前の投稿の読み込み時にも使う） |
 
 ### データフロー
 1. マウント時に `App.tsx` が `supabase.auth.getSession()` と `fetchCondiments()` を呼ぶ

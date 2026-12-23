@@ -225,9 +225,7 @@ export function CondimentDetail({ condiment, onClose, language, onToggleLike, on
               <div className="px-4 py-2 border-b border-[#cccccc] bg-[#ffffff]">
                 <span className="text-[10px] font-bold text-[#1a1a1a] tracking-widest uppercase">{t(language, 'dishPhoto')}</span>
               </div>
-              <div className="aspect-video">
-                <img src={condiment.dishImageUrl} alt="dish" className="w-full h-full object-cover" />
-              </div>
+              <img src={condiment.dishImageUrl} alt="dish" className="block mx-auto max-w-full max-h-[480px]" />
             </div>
           )}
 

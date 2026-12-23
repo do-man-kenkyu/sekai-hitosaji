@@ -65,20 +65,21 @@ export function CondimentReviews({ aggregated, onClose, onViewUser, language, cu
 
                   {/* Post image — prominent at top */}
                   {post.imageUrl && (
-                    <div className="h-44 overflow-hidden relative">
+                    <div className="relative min-h-32 border-b border-[#cccccc]">
                       <img
                         src={post.imageUrl}
                         alt={post.name}
-                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        // 縦長の写真も切れないよう、写真の形のまま全体を見せる
+                        className="block mx-auto max-w-full max-h-[420px] sm:max-h-[560px]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                       <div className="absolute top-2.5 left-2.5">
                         <span className="bg-[#000000]/70 text-[#dddddd] text-[10px] px-2 py-0.5 rounded-none backdrop-blur-sm">
                           {/* 一覧は新しい順だが、番号は投稿された順（いちばん早い投稿が #1） */}
                           #{aggregated.posts.length - index}
                         </span>
                       </div>
-                      <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-black/40 backdrop-blur-sm rounded-none px-2 py-1">
+                      <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-black/70 px-2 py-1">
                         <Star size={12} className="text-white" />
                         <span className="text-white text-xs font-bold">{post.repeatRating}/5</span>
                       </div>

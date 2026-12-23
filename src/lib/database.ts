@@ -1,3 +1,4 @@
+import { splitDishes } from '../app/utils/dishes';
 import { supabase } from './supabase';
 import type { Condiment, TasteProfile, User } from '../app/types';
 import { normalizeTaste } from '../app/utils/taste';
@@ -38,7 +39,8 @@ function rowToCondiment(row: any): Condiment {
     category: row.category,
     description: row.description,
     origin: row.origin,
-    recommendedDishes: row.recommended_dishes ?? [],
+    // 以前の投稿には「刺身、煮物」と1つにまとめて保存されたものがあるので、ここで分ける
+    recommendedDishes: splitDishes(row.recommended_dishes ?? []),
     pairingCondiments: row.pairing_condiments ?? [],
     repeatRating: row.repeat_rating,
     purchaseLocation: row.purchase_location,
