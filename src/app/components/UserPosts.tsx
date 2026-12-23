@@ -75,7 +75,7 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
                     <img
                       src={post.imageUrl}
                       alt={post.name}
-                      className="w-32 h-32 object-cover rounded-none"
+                      className="w-24 h-32 sm:w-32 sm:h-40 object-contain flex-shrink-0 self-start"
                     />
                   )}
                   <div className="flex-1">
@@ -123,7 +123,7 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
                     <img
                       src={post.dishImageUrl}
                       alt="料理"
-                      className="w-24 h-24 object-cover rounded-none"
+                      className="w-16 h-24 sm:w-24 sm:h-32 object-contain flex-shrink-0 self-start"
                     />
                   )}
                 </div>

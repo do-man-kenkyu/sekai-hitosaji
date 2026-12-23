@@ -283,7 +283,7 @@ export function TrendsPage({ condiments, likedCondiments, bookmarkedCondiments, 
                 <img
                   src={c.imageUrl}
                   alt={c.name}
-                  className="w-full h-48 object-cover"
+                  className="w-full h-72 object-contain"
                 />
                 <div className="p-4">
                   <div className="flex items-center gap-2 mb-2">

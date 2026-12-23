@@ -3,6 +3,7 @@ import { X, Search, Image, Plus, Repeat, ChevronDown, Loader2, Sparkles, Check }
 import { Asterisk as Star } from './Asterisk';
 import { TasteProfile, PurchaseLocation, PREFECTURES, Condiment } from '../types';
 import { TASTE_KEYS, TASTE_MIN, TASTE_MAX, normalizeTaste } from '../utils/taste';
+import { splitDishes } from '../utils/dishes';
 import { TasteRadarChart } from './TasteRadarChart';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/translations';
 import { uploadCondimentImage } from '../../lib/storage';
@@ -142,8 +143,9 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
   originRef.current = formData.origin;
   // 新規は全項目 1 から。編集時は以前の投稿（辛み無し・0 あり）も 1〜5 にそろえる
   const [tasteProfile, setTasteProfile] = useState<TasteProfile>(normalizeTaste(editingCondiment?.tasteProfile));
-  const [recommendedDishes, setRecommendedDishes] = useState<string[]>(editingCondiment?.recommendedDishes ?? []);
-  const [newDish, setNewDish] = useState('');
+  // おすすめ料理は1つの欄にカンマ区切りで書いてもらい、1品ずつに分けて保存する
+  const [dishesText, setDishesText] = useState((editingCondiment?.recommendedDishes ?? []).join(language === 'ja' ? '、' : ', '));
+  const recommendedDishes = splitDishes(dishesText);
   // 必須項目が足りないときの案内。以前は条件を満たさないと何も起きず、
   // 投稿ボタンが壊れているように見えていた。
   const [formError, setFormError] = useState('');
@@ -163,11 +165,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
   }, [condiments]);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // 「＋」ボタンを押さずに入力途中の料理があれば取り込む
-    const pendingDish = newDish.trim();
-    const finalDishes = pendingDish && !recommendedDishes.includes(pendingDish)
-      ? [...recommendedDishes, pendingDish]
-      : recommendedDishes;
+    // 「＋」ボタンを押さずに入力途中の調味料があれば取り込む
     const pendingPairing = newPairing.trim();
     const finalPairings = pendingPairing && !pairingCondiments.includes(pendingPairing)
       ? [...pairingCondiments, pendingPairing]
@@ -176,7 +174,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     const missing: string[] = [];
     if (!formData.name) missing.push(t(language, 'condimentName'));
     if (!formData.imageUrl) missing.push(t(language, 'condimentImage'));
-    if (finalDishes.length === 0) missing.push(t(language, 'recommendedDishesLabel'));
+    if (recommendedDishes.length === 0) missing.push(t(language, 'recommendedDishesLabel'));
 
     if (missing.length > 0) {
       setFormError(
@@ -191,22 +189,11 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
     onAdd({
       ...formData,
       dishImageUrl: formData.dishImageUrl || undefined,
-      recommendedDishes: finalDishes,
+      recommendedDishes,
       pairingCondiments: finalPairings,
       tasteProfile
     });
     onClose();
-  };
-
-  const addDish = () => {
-    if (newDish.trim() && !recommendedDishes.includes(newDish.trim())) {
-      setRecommendedDishes([...recommendedDishes, newDish.trim()]);
-      setNewDish('');
-    }
-  };
-
-  const removeDish = (dish: string) => {
-    setRecommendedDishes(recommendedDishes.filter(d => d !== dish));
   };
 
   const removePairing = (name: string) => {
@@ -304,7 +291,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 <img
                   src={formData.imageUrl}
                   alt={t(language, 'condimentImage')}
-                  className="w-full h-48 object-cover rounded-none"
+                  className="w-full h-72 object-contain bg-[#f7f7f7]"
                 />
                 <button
                   type="button"
@@ -548,44 +535,29 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
 
           <div>
             <label className="block text-sm font-medium mb-1">{t(language, 'recommendedDishesLabel')}<Required /></label>
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={newDish}
-                  onChange={(e) => setNewDish(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDish())}
-                  className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
-                  placeholder={t(language, 'recommendedDishesPlaceholder')}
-                />
-                <button
-                  type="button"
-                  onClick={addDish}
-                  className="flex-shrink-0 px-3 py-2 bg-[#1a1a1a] text-white rounded-none hover:bg-[#000000] transition-colors"
-                >
-                  <Plus size={16} />
-                </button>
+            <p className="text-xs text-gray-500 mb-2">
+              {language === 'ja'
+                ? '料理が2つ以上あるときは、カンマ（、または ,）で区切って書いてください'
+                : 'Separate two or more dishes with commas'}
+            </p>
+            <textarea
+              value={dishesText}
+              onChange={(e) => setDishesText(e.target.value)}
+              rows={2}
+              className="block w-full px-3 py-2 border border-gray-300 rounded-none focus:outline-none focus:ring-2 focus:ring-[#000000]"
+              placeholder={t(language, 'recommendedDishesPlaceholder')}
+            />
+            {/* どう分かれるかを、入力しながら確かめられるように見せる */}
+            {recommendedDishes.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-2" aria-live="polite">
+                <span className="text-xs text-gray-500">
+                  {language === 'ja' ? `${recommendedDishes.length}品：` : `${recommendedDishes.length} ${recommendedDishes.length === 1 ? 'dish' : 'dishes'}:`}
+                </span>
+                {recommendedDishes.map(dish => (
+                  <span key={dish} className="px-3 py-1 bg-[#f7f7f7] border border-[#cccccc] text-[#1a1a1a] text-sm break-all">{dish}</span>
+                ))}
               </div>
-              {recommendedDishes.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {recommendedDishes.map((dish, index) => (
-                    <span
-                      key={index}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#f7f7f7] text-[#1a1a1a] text-sm rounded-none"
-                    >
-                      {dish}
-                      <button
-                        type="button"
-                        onClick={() => removeDish(dish)}
-                        className="hover:text-[#000000]"
-                      >
-                        <X size={14} />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
           </div>
 
           {/* 相性のよい調味料 */}
@@ -742,7 +714,7 @@ export function AddCondimentForm({ onAdd, onClose, language, condiments, userId,
                 <img
                   src={formData.dishImageUrl}
                   alt={t(language, 'dishImage')}
-                  className="w-full h-48 object-cover rounded-none"
+                  className="w-full h-72 object-contain bg-[#f7f7f7]"
                 />
                 <button
                   type="button"
