@@ -67,20 +67,26 @@ export function CondimentMap({ condiments, language, onSelectCondiment }: Props)
       zoom: JAPAN_ZOOM,
       minZoom: 3,
       maxZoom: 12,
-      scrollWheelZoom: true,
+      scrollWheelZoom: false,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    // 地図は、海岸線だけの線画にする（地図の画像は読み込まない）
+    let removed = false;
+    import('../mapOutline.json').then(({ default: outline }) => {
+      if (removed) return;
+      const style = { color: '#000', weight: 1, fillColor: '#fff', fillOpacity: 1, interactive: false };
+      L.geoJSON(outline.world as never, { style: { ...style, color: '#bbbbbb', weight: 0.8 }, interactive: false }).addTo(map).bringToBack();
+      L.geoJSON(outline.japan as never, { style, interactive: false }).addTo(map).bringToBack();
+    });
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('Natural Earth');
 
     // 「日本にズームしている状態」に戻すボタン
     const HomeControl = L.Control.extend({
       onAdd: () => {
         const btn = L.DomUtil.create('button', 'leaflet-bar');
         btn.innerHTML = t(language, 'japanBtn');
-        btn.style.cssText = 'padding:4px 10px;background:#fff;cursor:pointer;font-size:12px;border:none;';
+        btn.style.cssText = 'padding:4px 10px;background:#fff;cursor:pointer;font-size:12px;border:1px solid #000;border-radius:0;';
         btn.onclick = () => map.setView(JAPAN_CENTER, JAPAN_ZOOM);
         return btn;
       },
@@ -94,6 +100,7 @@ export function CondimentMap({ condiments, language, onSelectCondiment }: Props)
     window.addEventListener('resize', handleResize);
 
     return () => {
+      removed = true;
       window.removeEventListener('resize', handleResize);
       map.remove();
       mapRef.current = null;
@@ -120,11 +127,11 @@ export function CondimentMap({ condiments, language, onSelectCondiment }: Props)
       if (!coords) return;
 
       const marker = L.circleMarker(coords, {
-        radius: 6 + Math.min(list.length, 10) * 1.5,
-        color: '#7c4a1e',
-        fillColor: '#c17f3a',
-        fillOpacity: 0.75,
-        weight: 2,
+        radius: 4 + Math.min(list.length, 10) * 0.9,
+        color: '#1a1a1a',
+        fillColor: '#000000',
+        fillOpacity: 0.85,
+        weight: 0,
       }).addTo(map);
 
       // 同名の調味料は1件にまとめる（代表として最初の投稿を使う）
@@ -140,7 +147,7 @@ export function CondimentMap({ condiments, language, onSelectCondiment }: Props)
       container.style.cssText = 'min-width:170px; max-height:220px; overflow-y:auto;';
 
       const heading = L.DomUtil.create('div', '', container);
-      heading.style.cssText = 'font-weight:bold; color:#3d1f00; margin-bottom:6px;';
+      heading.style.cssText = 'font-weight:bold; color:#000000; margin-bottom:6px;';
       heading.textContent = t(language, 'regionTypes', { origin, count: uniqueCondiments.length });
 
       const listEl = L.DomUtil.create('div', '', container);
@@ -149,7 +156,7 @@ export function CondimentMap({ condiments, language, onSelectCondiment }: Props)
       uniqueCondiments.forEach(c => {
         const btn = L.DomUtil.create('button', '', listEl);
         btn.textContent = c.name;
-        btn.style.cssText = 'text-align:left; background:#fdf5ea; border:1px solid #e2d5c0; border-radius:6px; padding:5px 8px; cursor:pointer; font-size:12px; color:#3d1f00; line-height:1.3;';
+        btn.style.cssText = 'text-align:left; background:#f7f7f7; border:0; border-bottom:1px solid #ccc; padding:5px 8px; cursor:pointer; font-size:12px; color:#000000; line-height:1.3;';
         L.DomEvent.on(btn, 'click', (e) => {
           L.DomEvent.stop(e);
           map.closePopup();

@@ -1,4 +1,6 @@
-import { Eye, Star, Heart, Bookmark, MapPin } from 'lucide-react';
+import { Heart, Bookmark } from 'lucide-react';
+import { Rating } from './Asterisk';
+import { CategorySpoon } from './CategorySpoon';
 import { AggregatedCondiment } from '../types';
 import { Language, t, CATEGORY_KEYS } from '../i18n/translations';
 
@@ -30,120 +32,73 @@ export function CondimentCard({ aggregated, onViewReviews, language, onToggleLik
   const isBookmarked = bookmarkedCondiments.includes(latestPost.id);
 
   return (
-    <div className="bg-white rounded-xl border border-[#e2d5c0] overflow-hidden hover:border-[#c17f3a] hover:shadow-md transition-all cursor-pointer group">
-      {/* Accent bar */}
-      <div className="h-1 bg-[#7c4a1e]" />
-
-      {/* Image */}
-      <div className="h-36 sm:h-44 bg-white flex items-center justify-center overflow-hidden p-2">
+    <article className="flex flex-col min-w-0">
+      {/* 写真（枠を付けず、白地にそのまま置く） */}
+      <button onClick={() => onViewReviews(aggregated)} className="group block h-44 sm:h-72 lg:h-80" aria-label={aggregated.name}>
         {aggregated.representativeImage ? (
-          <img
-            src={aggregated.representativeImage}
-            alt={aggregated.name}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-          />
+          <img src={aggregated.representativeImage} alt="" loading="lazy" className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
         ) : (
-          <div className="text-5xl opacity-40">🧂</div>
+          <CategorySpoon category={aggregated.category} variant="bowl" className="h-full w-auto mx-auto" />
+        )}
+      </button>
+
+      {/* 名前とカテゴリ */}
+      <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-3 gap-y-1">
+        <h3 className="font-semibold text-[15px] sm:text-xl lg:text-[22px] leading-snug tracking-[0.04em] break-words min-w-0">{aggregated.name}</h3>
+        <span className="font-gothic text-[11px] sm:text-sm whitespace-nowrap">{t(language, CATEGORY_KEYS[aggregated.category])}</span>
+      </div>
+
+      {/* 評価と投稿の件数（評価・味覚グラフ・おすすめ料理は、この件数すべての投稿から出している） */}
+      <div className="mt-2 sm:mt-5 flex items-center flex-wrap gap-x-3 gap-y-1">
+        <span className="sm:hidden"><Rating value={aggregated.averageRepeatRating} size={14} /></span>
+        <span className="hidden sm:inline"><Rating value={aggregated.averageRepeatRating} size={22} /></span>
+        <span className="whitespace-nowrap">
+          <span className="font-semibold text-sm sm:text-xl tracking-normal">{aggregated.averageRepeatRating.toFixed(1)}</span>
+          <span className="font-bold text-xs sm:text-base ml-1">({aggregated.postCount}{t(language, 'countUnit')})</span>
+        </span>
+      </div>
+
+      {/* 産地。押すと同じ産地の調味料一覧へ */}
+      <div className="mt-2 sm:mt-5 min-h-[1.5em] text-xs sm:text-base font-semibold">
+        {aggregated.origin && (
+          <button type="button" onClick={() => onFilterByOrigin?.(aggregated.origin)} className="text-xs sm:text-base font-semibold hover:underline underline-offset-4">{aggregated.origin}</button>
         )}
       </div>
 
-      <div className="p-3">
-        {/* Name + category */}
-        <div className="flex items-start justify-between gap-1 mb-1.5">
-          <h3 className="font-bold text-[#2c1a06] text-sm leading-tight">{aggregated.name}</h3>
-          <span className="px-1.5 py-0.5 border border-[#c17f3a] text-[#7c4a1e] text-[10px] rounded whitespace-nowrap flex-shrink-0">
-            {t(language, CATEGORY_KEYS[aggregated.category])}
-          </span>
-        </div>
+      <div className="mt-2 sm:mt-3 border-t border-black py-2.5 sm:py-3.5 min-h-[3.5em] text-xs sm:text-[15px]">
+        <p className="line-clamp-2 leading-relaxed">{description}</p>
+      </div>
 
-        {/* Rating */}
-        <div className="flex items-center gap-1 mb-1.5">
-          <div className="flex items-center gap-0.5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                size={11}
-                className={i < Math.round(aggregated.averageRepeatRating) ? 'text-[#c17f3a] fill-[#c17f3a]' : 'text-[#e2d5c0]'}
-              />
-            ))}
-          </div>
-          <span className="text-xs text-[#7c4a1e] font-medium">{aggregated.averageRepeatRating.toFixed(1)}</span>
-          {/* 投稿の件数（評価・味覚グラフ・おすすめ料理は、この件数すべての投稿から出している） */}
-          <span className="text-xs font-bold text-[#7c4a1e]">({aggregated.postCount}{t(language, 'countUnit')})</span>
-        </div>
-
-
-        {/* Description */}
-        {description && <p className="text-[#5c3d11] text-xs mb-1.5 line-clamp-2 leading-relaxed">{description}</p>}
-
-        {/* Origin
-            押すと同じ産地の調味料一覧へ。カード自体もクリックできるので、
-            そちらが同時に反応しないよう stopPropagation している。 */}
-        {aggregated.origin && (
-          <div className="flex items-center gap-1 mb-2">
-            <MapPin size={11} className="text-[#c17f3a] flex-shrink-0" />
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); onFilterByOrigin?.(aggregated.origin); }}
-              className="text-[10px] text-[#a07850] underline decoration-dotted underline-offset-2 hover:text-[#7c4a1e]"
-            >
-              {aggregated.origin}
-            </button>
-          </div>
-        )}
-
-        {/* Dishes
-            押すとその料理に合う調味料の一覧へ。カード本体のクリックと重ならないよう stopPropagation する。 */}
+      {/* おすすめの料理。押すとその料理に合う調味料の一覧へ */}
+      <div className="border-t border-black pt-2.5 sm:pt-4 pb-4 sm:pb-6 flex-1">
         {dishes.length > 0 && (
-          <div className="mb-2 p-2 bg-[#fdf5ea] rounded-lg border border-[#e8d5b0]">
-            <p className="text-xs font-bold text-[#c17f3a] uppercase tracking-wide mb-1">{t(language, 'bestWith')}</p>
-            <div className="flex flex-wrap gap-1">
-              {dishes.slice(0, 3).map((dish, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); onFilterByDish?.(dish); }}
-                  className="px-2 py-0.5 bg-white border border-[#e2d5c0] text-[#5c3311] text-xs rounded font-medium hover:border-[#c17f3a] hover:bg-[#fdf5ea] transition-colors"
-                >
+          <>
+            <span className="block text-xs sm:text-base font-semibold tracking-[0.06em]">{t(language, 'bestWith')}</span>
+            <div className="mt-1.5 sm:mt-2.5 flex flex-wrap items-center font-gothic text-xs sm:text-[15px] leading-relaxed">
+              {dishes.slice(0, 3).map(dish => (
+                <button key={dish} type="button" onClick={() => onFilterByDish?.(dish)} className="text-xs sm:text-[15px] text-left font-normal pr-2 mr-2 border-r border-black leading-tight my-0.5 last:border-0 hover:underline underline-offset-4">
                   {dish}
                 </button>
               ))}
-              {dishes.length > 3 && (
-                <span className="px-1.5 py-0.5 text-[#a07850] text-[10px]">+{dishes.length - 3}</span>
-              )}
+              {dishes.length > 3 && <span>+{dishes.length - 3}</span>}
             </div>
-          </div>
+          </>
         )}
-
-        {/* Actions */}
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={(e) => { e.stopPropagation(); onToggleLike(latestPost.id); }}
-            className={`p-1.5 rounded-lg transition-colors ${
-              isLiked ? 'bg-red-50 text-red-500' : 'bg-[#f5ede0] text-[#a07850] hover:bg-red-50 hover:text-red-400'
-            }`}
-            title={t(language, 'like')}
-          >
-            <Heart size={14} className={isLiked ? 'fill-red-500' : ''} />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); onToggleBookmark(latestPost.id); }}
-            className={`p-1.5 rounded-lg transition-colors ${
-              isBookmarked ? 'bg-amber-50 text-amber-600' : 'bg-[#f5ede0] text-[#a07850] hover:bg-amber-50 hover:text-amber-500'
-            }`}
-            title={t(language, 'bookmark')}
-          >
-            <Bookmark size={14} className={isBookmarked ? 'fill-amber-600' : ''} />
-          </button>
-          <button
-            onClick={() => onViewReviews(aggregated)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 bg-[#3d1f00] text-[#e8d5b0] text-xs rounded-lg hover:bg-[#2a1200] transition-colors"
-          >
-            <Eye size={13} />
-            {t(language, 'viewDetails')}
-          </button>
-        </div>
       </div>
-    </div>
+
+      {/* いいね・ブックマーク ｜ 詳細を見る */}
+      <div className="border-t border-black pt-2 sm:pt-3 flex items-center">
+        <button onClick={() => onToggleLike(latestPost.id)} title={t(language, 'like')} aria-label={t(language, 'like')} aria-pressed={isLiked} className="p-1.5 sm:p-2 -ml-1.5 sm:-ml-2">
+          <Heart size={20} strokeWidth={1.5} className={isLiked ? 'fill-black' : ''} />
+        </button>
+        <button onClick={() => onToggleBookmark(latestPost.id)} title={t(language, 'bookmark')} aria-label={t(language, 'bookmark')} aria-pressed={isBookmarked} className="p-1.5 sm:p-2">
+          <Bookmark size={20} strokeWidth={1.5} className={isBookmarked ? 'fill-black' : ''} />
+        </button>
+        <span className="h-6 w-px bg-black mx-1.5 sm:mx-3 flex-shrink-0" />
+        <button onClick={() => onViewReviews(aggregated)} className="flex-1 py-2 text-xs sm:text-base font-semibold tracking-[0.06em] whitespace-nowrap hover:underline underline-offset-4">
+          {t(language, 'viewDetails')}
+        </button>
+      </div>
+    </article>
   );
 }

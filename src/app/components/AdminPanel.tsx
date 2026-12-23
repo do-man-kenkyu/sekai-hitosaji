@@ -219,7 +219,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
       onClick={onClick}
       disabled={downloading !== null}
       title={t(language, 'downloadHint')}
-      className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-[#c17f3a] text-[#7c4a1e] hover:bg-[#fdf5ea] flex-shrink-0"
+      className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-[#000000] text-[#1a1a1a] hover:bg-[#f7f7f7] flex-shrink-0"
     >
       {downloading === busyKey
         ? <><Loader2 size={13} className="animate-spin" />{t(language, 'downloadPreparing')}</>
@@ -330,7 +330,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
                     {user.tasteBadges.map((badge, index) => (
-                      <span key={index} className="px-2 py-0.5 bg-purple-100 text-purple-800 text-xs rounded-full">{badge}</span>
+                      <span key={index} className="px-2 py-0.5 bg-neutral-100 text-neutral-900 text-xs rounded-none">{badge}</span>
                     ))}
                   </div>
                 </td>
@@ -363,7 +363,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
     };
     return (
       <g transform={`translate(${x},${y})`}>
-        <text y={14} textAnchor="middle" fontSize={band < 44 ? 9 : 12} fill={group?.unset ? '#6b7280' : '#5c3d20'}>
+        <text y={14} textAnchor="middle" fontSize={band < 44 ? 9 : 12} fill={group?.unset ? '#6b7280' : '#333333'}>
           {payload.value}
         </text>
         <g
@@ -376,9 +376,9 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
           <rect
             x={-btnW / 2} y={0} width={btnW} height={20} rx={10}
             fill={enabled ? '#ffffff' : '#f3f4f6'}
-            stroke={enabled ? '#c17f3a' : '#d1d5db'}
+            stroke={enabled ? '#000000' : '#d1d5db'}
           />
-          <text x={0} y={14} textAnchor="middle" fontSize={btnW < 40 ? 10 : 11} fontWeight={600} fill={enabled ? '#7c4a1e' : '#9ca3af'}>
+          <text x={0} y={14} textAnchor="middle" fontSize={btnW < 40 ? 10 : 11} fontWeight={600} fill={enabled ? '#1a1a1a' : '#9ca3af'}>
             {language === 'ja' ? '詳細 ›' : 'View ›'}
           </text>
         </g>
@@ -392,7 +392,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
       type="button"
       disabled={members.length === 0}
       onClick={() => openGroupList(title, members, note)}
-      className="mt-1 inline-flex items-center gap-0.5 px-2.5 py-0.5 text-xs font-medium text-[#7c4a1e] bg-white border border-[#c17f3a] rounded-full hover:bg-[#fdf5ea] transition-colors"
+      className="mt-1 inline-flex items-center gap-0.5 px-2.5 py-0.5 text-xs font-medium text-[#1a1a1a] bg-white border border-[#000000] rounded-none hover:bg-[#f7f7f7] transition-colors"
     >
       {language === 'ja' ? '詳細' : 'Details'}
       <ChevronRight size={12} />
@@ -423,11 +423,11 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
-            <Users size={24} className="text-[#7c4a1e]" />
+            <Users size={24} className="text-[#1a1a1a]" />
             <div>
               <h2 className="text-xl font-semibold">{t(language, 'adminPanelTitle')}</h2>
               <p className="text-sm text-gray-500">{language === 'ja' ? '管理者専用' : 'Admins only'}</p>
@@ -447,7 +447,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
               onClick={() => setTab(tabItem.key)}
               className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 sm:px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 tab === tabItem.key
-                  ? 'border-[#7c4a1e] text-[#7c4a1e]'
+                  ? 'border-[#1a1a1a] text-[#1a1a1a]'
                   : 'border-transparent text-gray-400 hover:text-gray-600'
               }`}
             >
@@ -474,13 +474,13 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                 <DownloadButton onClick={downloadUsers} busyKey="users" />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h3 className="text-sm font-medium text-blue-900 mb-1">{t(language, 'totalUsers')}</h3>
-                  <p className="text-3xl font-bold text-blue-600">{users.length}{personUnit}</p>
+                <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+                  <h3 className="text-sm font-medium text-neutral-900 mb-1">{t(language, 'totalUsers')}</h3>
+                  <p className="text-3xl font-bold text-neutral-700">{users.length}{personUnit}</p>
                   {renderDetailButton(language === 'ja' ? '全ユーザー' : 'All users', users)}
                 </div>
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                  <h3 className="text-sm font-medium text-purple-900 mb-2">{t(language, 'gender')}</h3>
+                <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+                  <h3 className="text-sm font-medium text-neutral-900 mb-2">{t(language, 'gender')}</h3>
                   <div className="space-y-2 text-sm">
                     {Object.entries(genderCounts).map(([gender, count]) => (
                       <div key={gender} className="flex justify-between items-start">
@@ -500,8 +500,8 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 items-start">
                 {/* 年代別の人数（棒を押しても一覧が開く） */}
-                <div className="bg-white border border-[#e2d5c0] rounded-lg p-4">
-                  <h3 className="font-medium text-[#3d1f00] mb-3">
+                <div className="bg-white border border-[#cccccc] rounded-lg p-4">
+                  <h3 className="font-medium text-[#000000] mb-3">
                     {language === 'ja' ? '年代別のユーザー数' : 'Users by age group'}
                   </h3>
                   <div className="h-64">
@@ -512,12 +512,12 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                           interval={0}
                           height={56}
                           tickLine={false}
-                          axisLine={{ stroke: '#e2d5c0' }}
+                          axisLine={{ stroke: '#cccccc' }}
                           tick={renderAgeTick}
                         />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#a07850' }} tickLine={false} axisLine={false} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#666666' }} tickLine={false} axisLine={false} />
                         <Tooltip
-                          cursor={{ fill: '#fdf5ea' }}
+                          cursor={{ fill: '#f7f7f7' }}
                           formatter={(value: number) => [`${value}${personUnit}`, language === 'ja' ? '人数' : 'Users']}
                         />
                         <Bar
@@ -533,9 +533,9 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                           }}
                         >
                           {ageData.map(d => (
-                            <Cell key={d.label} fill={d.unset ? '#d6cbb8' : '#7c4a1e'} />
+                            <Cell key={d.label} fill={d.unset ? '#cccccc' : '#1a1a1a'} />
                           ))}
-                          <LabelList dataKey="count" position="top" style={{ fontSize: 12, fill: '#3d1f00' }} />
+                          <LabelList dataKey="count" position="top" style={{ fontSize: 12, fill: '#000000' }} />
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
@@ -543,9 +543,9 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                 </div>
 
                 {/* 都道府県別の人数 */}
-                <div className="bg-white border border-[#e2d5c0] rounded-lg p-4">
-                  <h3 className="font-medium text-[#3d1f00] mb-3 flex items-center gap-1.5">
-                    <MapPin size={16} className="text-[#c17f3a]" />
+                <div className="bg-white border border-[#cccccc] rounded-lg p-4">
+                  <h3 className="font-medium text-[#000000] mb-3 flex items-center gap-1.5">
+                    <MapPin size={16} className="text-[#000000]" />
                     {language === 'ja' ? '地域別のユーザー数' : 'Users by prefecture'}
                   </h3>
                   {prefectureGroups.length === 0 ? (
@@ -553,25 +553,25 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                       {language === 'ja' ? '登録ユーザーがいません' : 'No registered users'}
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#f0e8da] max-h-96 overflow-y-auto pr-1">
+                    <div className="divide-y divide-[#eeeeee] max-h-96 overflow-y-auto pr-1">
                       {prefectureGroups.map(([prefecture, members]) => (
                         <div key={prefecture} className="flex items-start gap-3 py-2 text-sm">
-                          <span className={`w-20 flex-shrink-0 pt-0.5 truncate ${prefecture === unsetLabel ? 'text-gray-500' : 'text-[#5c3d20]'}`}>
+                          <span className={`w-20 flex-shrink-0 pt-0.5 truncate ${prefecture === unsetLabel ? 'text-gray-500' : 'text-[#333333]'}`}>
                             {prefecture}
                           </span>
                           <div className="flex-1 pt-1.5">
-                            <div className="h-4 bg-[#fdf5ea] rounded">
+                            <div className="h-4 bg-[#f7f7f7] rounded-none">
                               <div
-                                className={`h-4 rounded ${prefecture === unsetLabel ? 'bg-[#d6cbb8]' : 'bg-[#c17f3a]'}`}
+                                className={`h-4 rounded ${prefecture === unsetLabel ? 'bg-[#cccccc]' : 'bg-[#000000]'}`}
                                 style={{ width: `${(members.length / maxPrefectureCount) * 100}%` }}
                               />
                             </div>
-                            <p className="mt-1 text-[11px] text-[#a07850]">{cityBreakdown(members)}</p>
+                            <p className="mt-1 text-[11px] text-[#666666]">{cityBreakdown(members)}</p>
                           </div>
                           <div className="w-16 flex-shrink-0 flex flex-col items-end">
-                            <span className="font-bold text-[#3d1f00]">
+                            <span className="font-bold text-[#000000]">
                               {members.length}{personUnit}
-                              <span className="ml-1 text-[10px] font-normal text-[#a07850]">{percentOf(members.length)}</span>
+                              <span className="ml-1 text-[10px] font-normal text-[#666666]">{percentOf(members.length)}</span>
                             </span>
                             {renderDetailButton(
                               `${language === 'ja' ? '地域' : 'Region'}：${prefecture}`,
@@ -586,12 +586,12 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                 </div>
               </div>
 
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-                <h3 className="font-medium text-yellow-900 mb-3">{t(language, 'tasteBadges')} TOP 5</h3>
+              <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4 mb-6">
+                <h3 className="font-medium text-neutral-900 mb-3">{t(language, 'tasteBadges')} TOP 5</h3>
                 <div className="grid grid-cols-5 gap-2">
                   {topBadges.map(([badge, count]) => (
                     <div key={badge} className="flex flex-col items-center text-center">
-                      <div className="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full mb-1">{badge}</div>
+                      <div className="px-2 py-1 bg-neutral-100 text-neutral-900 text-xs rounded-none mb-1">{badge}</div>
                       <p className="text-xs text-gray-600">{count}{personUnit}</p>
                       {renderDetailButton(
                         `${t(language, 'tasteBadges')}：${badge}`,
@@ -606,13 +606,13 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
               <button
                 type="button"
                 onClick={() => setShowUserList(v => !v)}
-                className="w-full flex items-center justify-between gap-2 px-4 py-3 mb-4 bg-[#fdf5ea] border border-[#e2d5c0] rounded-lg text-[#3d1f00] hover:border-[#c17f3a] transition-colors"
+                className="w-full flex items-center justify-between gap-2 px-4 py-3 mb-4 bg-[#f7f7f7] border border-[#cccccc] rounded-lg text-[#000000] hover:border-[#000000] transition-colors"
               >
                 <span className="font-medium flex items-center gap-2">
                   <UserIcon size={20} />
                   {t(language, 'userList')} ({users.length}{language === 'ja' ? '人' : ''})
                 </span>
-                <span className="flex items-center gap-1 text-sm text-[#7c4a1e]">
+                <span className="flex items-center gap-1 text-sm text-[#1a1a1a]">
                   {showUserList
                     ? (language === 'ja' ? '閉じる' : 'Hide')
                     : (language === 'ja' ? '開いて見る' : 'Show')}
@@ -651,7 +651,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                       return (
                         <tr key={c.id} className="border-b hover:bg-gray-50">
                           <td className="px-4 py-3 text-sm font-medium flex items-center gap-2">
-                            {c.imageUrl && <img src={c.imageUrl} alt={c.name} className="w-8 h-8 object-contain bg-white rounded border" />}
+                            {c.imageUrl && <img src={c.imageUrl} alt={c.name} className="w-8 h-8 object-contain bg-white rounded-none border" />}
                             {c.name}
                           </td>
                           <td className="px-4 py-3 text-sm">{c.category}</td>
@@ -695,8 +695,8 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                 <div className="space-y-6">
                   {searchStats.map(({ month, terms }) => (
                     <div key={month}>
-                      <h3 className="font-bold text-[#3d1f00] mb-2 flex items-center gap-2">
-                        <Search size={16} className="text-[#c17f3a]" />
+                      <h3 className="font-bold text-[#000000] mb-2 flex items-center gap-2">
+                        <Search size={16} className="text-[#000000]" />
                         {month}
                         <span className="text-xs font-normal text-gray-400">
                           （{language === 'ja' ? `${terms.length}種類` : `${terms.length} terms`}）
@@ -705,12 +705,12 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                       <div className="space-y-1">
                         {terms.slice(0, 20).map((termItem, i) => (
                           <div key={termItem.term} className="flex items-center gap-3">
-                            <span className="w-6 text-right text-sm font-bold text-[#a07850]">{i + 1}</span>
+                            <span className="w-6 text-right text-sm font-bold text-[#666666]">{i + 1}</span>
                             <span className="flex-1 text-sm text-gray-800">{termItem.term}</span>
                             <div className="flex items-center gap-2 w-40">
                               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-[#c17f3a]"
+                                  className="h-full bg-[#000000]"
                                   style={{ width: `${(termItem.count / terms[0].count) * 100}%` }}
                                 />
                               </div>
@@ -743,9 +743,9 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
               ) : (
                 <div className="space-y-3">
                   {inquiries.map(inquiry => (
-                    <div key={inquiry.id} className="border border-[#e2d5c0] rounded-lg p-4">
+                    <div key={inquiry.id} className="border border-[#cccccc] rounded-lg p-4">
                       <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-[#3d1f00]">{inquiry.subject}</h4>
+                        <h4 className="font-semibold text-[#000000]">{inquiry.subject}</h4>
                         <span className="text-xs text-gray-400">
                           {new Date(inquiry.createdAt).toLocaleString(language === 'ja' ? 'ja-JP' : 'en-US')}
                         </span>
@@ -761,8 +761,8 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
 
           {tab === 'articles' && (
             <>
-              <h3 className="font-semibold text-[#3d1f00] mb-3 flex items-center gap-2">
-                <Newspaper size={16} className="text-[#c17f3a]" />
+              <h3 className="font-semibold text-[#000000] mb-3 flex items-center gap-2">
+                <Newspaper size={16} className="text-[#000000]" />
                 {t(language, 'trendArticles')}
               </h3>
 
@@ -778,20 +778,20 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                 onSubmit={handleArticleSave}
                 className={`rounded-lg p-4 mb-5 space-y-3 ${
                   editingArticleId
-                    ? 'border-2 border-[#c17f3a] bg-[#fdf5ea]'
-                    : 'border border-[#e2d5c0] bg-[#fdf5ea]'
+                    ? 'border-2 border-[#000000] bg-[#f7f7f7]'
+                    : 'border border-[#cccccc] bg-[#f7f7f7]'
                 }`}
               >
-                <p className="text-sm font-semibold text-[#3d1f00]">
+                <p className="text-sm font-semibold text-[#000000]">
                   {editingArticleId
                     ? `${t(language, 'articleEdit')}：${articleForm.title || ''}`
                     : t(language, 'articleNew')}
                 </p>
                 {/* タイトル（必須） */}
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs text-[#5c3d20] mb-1">
+                  <label className="flex items-center gap-1.5 text-xs text-[#333333] mb-1">
                     {t(language, 'articleTitle')}
-                    <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-none">
                       {t(language, 'fieldRequired')}
                     </span>
                   </label>
@@ -800,15 +800,15 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                     onChange={e => setArticleForm({ ...articleForm, title: e.target.value })}
                     maxLength={120}
                     required
-                    className="w-full border border-[#e2d5c0] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#c17f3a]"
+                    className="w-full border border-[#cccccc] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#000000]"
                   />
                 </div>
 
                 {/* 本文（任意） */}
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs text-[#5c3d20] mb-1">
+                  <label className="flex items-center gap-1.5 text-xs text-[#333333] mb-1">
                     {t(language, 'articleBody')}
-                    <span className="text-[10px] bg-[#f5ede0] text-[#a07850] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] bg-[#f2f2f2] text-[#666666] px-1.5 py-0.5 rounded-none">
                       {t(language, 'fieldOptional')}
                     </span>
                   </label>
@@ -817,26 +817,26 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                     onChange={e => setArticleForm({ ...articleForm, body: e.target.value })}
                     maxLength={5000}
                     rows={5}
-                    className="w-full border border-[#e2d5c0] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#c17f3a] resize-y"
+                    className="w-full border border-[#cccccc] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#000000] resize-y"
                   />
                 </div>
 
                 {/* 画像（任意・ファイルを選んでアップロード） */}
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs text-[#5c3d20] mb-1">
+                  <label className="flex items-center gap-1.5 text-xs text-[#333333] mb-1">
                     {t(language, 'articleImage')}
-                    <span className="text-[10px] bg-[#f5ede0] text-[#a07850] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] bg-[#f2f2f2] text-[#666666] px-1.5 py-0.5 rounded-none">
                       {t(language, 'fieldOptional')}
                     </span>
                   </label>
                   {articleForm.imageUrl ? (
-                    <div className="flex items-center gap-3 bg-white border border-[#e2d5c0] rounded-lg p-2">
+                    <div className="flex items-center gap-3 bg-white border border-[#cccccc] rounded-lg p-2">
                       <img
                         src={articleForm.imageUrl}
                         alt={t(language, 'articleImageAttached')}
                         className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                       />
-                      <span className="flex-1 text-sm text-[#5c3d20] truncate">
+                      <span className="flex-1 text-sm text-[#333333] truncate">
                         {t(language, 'articleImageAttached')}
                       </span>
                       <button
@@ -848,11 +848,11 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                       </button>
                     </div>
                   ) : (
-                    <label className="inline-flex items-center gap-2 text-sm text-[#5c3d20] cursor-pointer">
-                      <span className="px-3 py-1.5 bg-white border border-[#e2d5c0] rounded-lg hover:border-[#c17f3a] flex items-center gap-1.5">
+                    <label className="inline-flex items-center gap-2 text-sm text-[#333333] cursor-pointer">
+                      <span className="px-3 py-1.5 bg-white border border-[#cccccc] rounded-lg hover:border-[#000000] flex items-center gap-1.5">
                         {imageUploading
                           ? <><Loader2 size={14} className="animate-spin" />{t(language, 'articlePdfUploading')}</>
-                          : <><ImageIcon size={14} className="text-[#c17f3a]" />{t(language, 'articleImage')}</>}
+                          : <><ImageIcon size={14} className="text-[#000000]" />{t(language, 'articleImage')}</>}
                       </span>
                       <input
                         type="file"
@@ -867,9 +867,9 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
 
                 {/* リンクURL（任意） */}
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs text-[#5c3d20] mb-1">
+                  <label className="flex items-center gap-1.5 text-xs text-[#333333] mb-1">
                     {t(language, 'articleLinkUrl')}
-                    <span className="text-[10px] bg-[#f5ede0] text-[#a07850] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] bg-[#f2f2f2] text-[#666666] px-1.5 py-0.5 rounded-none">
                       {t(language, 'fieldOptional')}
                     </span>
                   </label>
@@ -877,7 +877,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                     value={articleForm.linkUrl ?? ''}
                     onChange={e => setArticleForm({ ...articleForm, linkUrl: e.target.value })}
                     placeholder="https://..."
-                    className="w-full border border-[#e2d5c0] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#c17f3a]"
+                    className="w-full border border-[#cccccc] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#000000]"
                   />
                   {/* リンクを入れたときだけ、その説明を書く欄を出す */}
                   {articleForm.linkUrl?.trim() && (
@@ -886,20 +886,20 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                       onChange={e => setArticleForm({ ...articleForm, linkLabel: e.target.value })}
                       placeholder={t(language, 'articleLinkLabel')}
                       maxLength={120}
-                      className="mt-2 w-full border border-[#e2d5c0] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#c17f3a]"
+                      className="mt-2 w-full border border-[#cccccc] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#000000]"
                     />
                   )}
                 </div>
                 {/* PDF添付 */}
                 <div>
                   {articleForm.pdfUrl ? (
-                    <div className="flex items-center gap-2 text-sm text-[#5c3d20] bg-white border border-[#e2d5c0] rounded-lg px-3 py-2">
-                      <FileText size={15} className="text-[#c17f3a] flex-shrink-0" />
+                    <div className="flex items-center gap-2 text-sm text-[#333333] bg-white border border-[#cccccc] rounded-lg px-3 py-2">
+                      <FileText size={15} className="text-[#000000] flex-shrink-0" />
                       <a
                         href={articleForm.pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 truncate text-[#7c4a1e] hover:underline"
+                        className="flex-1 truncate text-[#1a1a1a] hover:underline"
                       >
                         {t(language, 'articlePdfAttached')}
                       </a>
@@ -912,11 +912,11 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                       </button>
                     </div>
                   ) : (
-                    <label className="flex items-center gap-2 text-sm text-[#5c3d20] cursor-pointer">
-                      <span className="px-3 py-1.5 bg-white border border-[#e2d5c0] rounded-lg hover:border-[#c17f3a] flex items-center gap-1.5">
+                    <label className="flex items-center gap-2 text-sm text-[#333333] cursor-pointer">
+                      <span className="px-3 py-1.5 bg-white border border-[#cccccc] rounded-lg hover:border-[#000000] flex items-center gap-1.5">
                         {pdfUploading
                           ? <><Loader2 size={14} className="animate-spin" />{t(language, 'articlePdfUploading')}</>
-                          : <><FileText size={14} className="text-[#c17f3a]" />{t(language, 'articlePdf')}</>}
+                          : <><FileText size={14} className="text-[#000000]" />{t(language, 'articlePdf')}</>}
                       </span>
                       <input
                         type="file"
@@ -929,12 +929,12 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                   )}
                 </div>
 
-                <label className="flex items-center gap-2 text-sm text-[#5c3d20]">
+                <label className="flex items-center gap-2 text-sm text-[#333333]">
                   <input
                     type="checkbox"
                     checked={articleForm.published}
                     onChange={e => setArticleForm({ ...articleForm, published: e.target.checked })}
-                    className="accent-[#7c4a1e]"
+                    className="accent-[#1a1a1a]"
                   />
                   {t(language, 'articlePublished')}
                 </label>
@@ -942,7 +942,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                   <button
                     type="submit"
                     disabled={articleSaving || pdfUploading || imageUploading || !articleForm.title.trim()}
-                    className="bg-[#7c4a1e] hover:bg-[#3d1f00] text-white px-4 py-2 rounded-lg text-sm flex items-center gap-1.5"
+                    className="bg-[#1a1a1a] hover:bg-[#000000] text-white px-4 py-2 rounded-lg text-sm flex items-center gap-1.5"
                   >
                     {articleSaving && <Loader2 size={14} className="animate-spin" />}
                     {t(language, 'articleSave')}
@@ -951,7 +951,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
                     <button
                       type="button"
                       onClick={resetArticleForm}
-                      className="px-4 py-2 rounded-lg text-sm border border-[#e2d5c0] text-[#7c4a1e] hover:bg-white"
+                      className="px-4 py-2 rounded-lg text-sm border border-[#cccccc] text-[#1a1a1a] hover:bg-white"
                     >
                       {t(language, 'articleCancel')}
                     </button>
@@ -967,17 +967,17 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
               ) : (
                 <div className="space-y-3">
                   {articles.map(article => (
-                    <div key={article.id} className="border border-[#e2d5c0] rounded-lg p-4">
+                    <div key={article.id} className="border border-[#cccccc] rounded-lg p-4">
                       <div className="flex items-center gap-2 mb-1.5">
-                        <h4 className="font-semibold text-[#3d1f00] flex-1">{article.title}</h4>
+                        <h4 className="font-semibold text-[#000000] flex-1">{article.title}</h4>
                         {!article.published && (
-                          <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full flex-shrink-0">
+                          <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-none flex-shrink-0">
                             {t(language, 'articleDraft')}
                           </span>
                         )}
                         <button
                           onClick={() => handleArticleEdit(article)}
-                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-[#c17f3a] text-[#7c4a1e] hover:bg-[#fdf5ea] flex-shrink-0"
+                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-[#000000] text-[#1a1a1a] hover:bg-[#f7f7f7] flex-shrink-0"
                         >
                           <Pencil size={13} />{t(language, 'articleEdit')}
                         </button>
@@ -1004,18 +1004,18 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
 
       {/* 区分ごとのユーザー一覧ページ（管理者パネルの上に重ねて開く） */}
       {groupListView && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
           <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-4 sm:px-6 py-4 flex items-center justify-between gap-2 sm:gap-3 z-10">
               <button
                 type="button"
                 onClick={() => setGroupListView(null)}
-                className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-[#7c4a1e] hover:text-[#3d1f00]"
+                className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-[#1a1a1a] hover:text-[#000000]"
               >
                 <ChevronLeft size={18} />
                 {language === 'ja' ? '統計に戻る' : 'Back to stats'}
               </button>
-              <h2 className="flex-1 min-w-0 whitespace-nowrap text-base sm:text-lg font-semibold text-[#3d1f00] flex items-center gap-1.5 sm:gap-2">
+              <h2 className="flex-1 min-w-0 whitespace-nowrap text-base sm:text-lg font-semibold text-[#000000] flex items-center gap-1.5 sm:gap-2">
                 <UserIcon size={20} />
                 {groupListView.title}
                 <span className="text-sm font-normal text-gray-500">
@@ -1028,7 +1028,7 @@ export function AdminPanel({ users, condiments, onClose, language }: AdminPanelP
             </div>
             <div className="p-6">
               {groupListView.note && (
-                <p className="text-sm text-[#7c4a1e] bg-[#fdf5ea] border border-[#e2d5c0] rounded-lg px-3 py-2 mb-4">
+                <p className="text-sm text-[#1a1a1a] bg-[#f7f7f7] border border-[#cccccc] rounded-lg px-3 py-2 mb-4">
                   {language === 'ja' ? '内訳：' : 'Breakdown: '}{groupListView.note}
                 </p>
               )}

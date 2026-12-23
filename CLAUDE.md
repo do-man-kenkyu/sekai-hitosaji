@@ -60,7 +60,7 @@ VITE_EMAILJS_PUBLIC_KEY=
 
 主な状態フラグ：
 - `activeTab`: `'home' | 'search' | 'trends' | 'ranking'`
-- `showNavMenu`: PC用ハンバーガーメニューの開閉
+- `showNavMenu`: 三本線のメニューの開閉
 - `showLoginModal`, `showUserRegistration`, `showMyPage`, `showChat`, `showCombination`, `showAddForm`, `showAdminPanel`, `showContact`
 - `showLegal`: `'terms' | 'privacy' | null`（LegalModal 表示用）
 - `editingCondiment`: 投稿の編集対象
@@ -131,10 +131,10 @@ Supabase から取得できない場合のフォールバック用。道満調�
 
 | ファイル | 役割 |
 |---|---|
-| `CondimentCard.tsx` | 調味料カード（和モダンデザイン、ベージュ/ブラウン系） |
+| `CondimentCard.tsx` | 調味料カード（枠なし、細い線で区切る） |
 | `CondimentDetail.tsx` | 調味料詳細ページ（ヒーロー画像・レーダーチャート・コメント） |
-| `CondimentReviews.tsx` | 投稿一覧モーダル（和モダン、投稿写真をトップ大表示） |
-| `CategoryGrid.tsx` | カテゴリ選択グリッド（和モダン、絵文字アイコン） |
+| `CondimentReviews.tsx` | 調味料の詳細（写真・平均の味覚グラフ・レビュー一覧） |
+| `CategoryGrid.tsx` | カテゴリ選択グリッド（さじの写真） |
 | `ChatPage.tsx` | AIチャット（サイト掲載調味料データ優先・詳細ページへ遷移） |
 | `RankingPage.tsx` | ランキングページ（投稿の多い調味料〈直近30日／全期間〉・リピートしたい〈リピート度の平均〉・調味料いいね・投稿数・いいね獲得数） |
 | `TrendsPage.tsx` | トレンドページ |
@@ -149,37 +149,47 @@ Supabase から取得できない場合のフォールバック用。道満調�
 | `NotificationBell.tsx` | 通知ベル（Realtime） |
 | `TranslateModal.tsx` | 翻訳モーダル |
 | `AdCarousel.tsx` | 広告カルーセル |
-| `CategoryIllustration.tsx` | カテゴリごとの手描き風SVGイラスト |
-| `CondimentMap.tsx` | 産地マップ（Leaflet、都道府県庁所在地の座標で表示） |
+| `CategorySpoon.tsx` | カテゴリを表すさじの写真 |
+| `SectionTitle.tsx` / `Asterisk.tsx` | 見出しと線 / 評価の「＊」 |
+| `CondimentMap.tsx` | 産地マップ（Leaflet、海岸線の線画に都道府県庁所在地の座標で点を表示） |
 | `ContactModal.tsx` | お問い合わせフォーム（Supabase保存 + EmailJS通知） |
 | `LegalModal.tsx` | 利用規約・プライバシーポリシー閲覧モーダル |
 | `PdfInline.tsx` | お知らせ記事のPDFインライン表示（pdfjs-dist、最大10ページ） |
 | `ShareModal.tsx` | 調味料のシェア |
 | `UserPosts.tsx` | 特定ユーザーの投稿一覧 |
 
-### デザインシステム（和モダン）
-全コンポーネントを以下のカラーパレットで統一：
+### デザインシステム（白地・黒の線・明朝体）
+デザイン案（PDF「SftW_draft_01」）に合わせ、白い背景に黒い文字と細い黒線だけで組む。色のついた背景・影・角丸・絵文字は使わない（角丸と影は `src/styles/theme.css` で 0 にしてある。丸いボタンだけ `rounded-full`）。
 
-| 変数 | カラーコード | 用途 |
-|---|---|---|
-| 深ブラウン | `#3d1f00` | ヘッダー背景・ヒーロー背景・ボタン |
-| ミッドブラウン | `#7c4a1e` | アクセント・ボタン・アイコン |
-| アンバー/ゴールド | `#c17f3a` | ハイライト・星・ボーダー |
-| ウォームベージュ | `#e2d5c0` | ボーダー・区切り線 |
-| クリーム背景 | `#faf7f2` | ページ背景 |
-| ライトクリーム | `#fdf5ea` | カード背景・セクション背景 |
+| 役割 | 指定 |
+|---|---|
+| 文字・線・主ボタン | `#000000` / `#1a1a1a` |
+| 補足の文字 | `#666666` |
+| 薄い線 | `#cccccc` |
+| 薄い背景 | `#f7f7f7` / `#f2f2f2` |
+| 見出し・ボタン（標準） | 明朝体（Shippori Mincho）`--font-mincho` |
+| 説明文・入力欄（`p` と `input` は自動） | ゴシック体（Zen Kaku Gothic New）`font-gothic` |
+| 英字の題名・大きな数字 | センチュリー系（Besley）`font-century` |
+
+共通の部品：
+- `SectionTitle.tsx`：見出しと右へ伸びる線
+- `Asterisk.tsx`：評価の「＊」（星の代わり）。`Rating` は5段階表示
+- `CategorySpoon.tsx`：調味料をのせたさじの写真（`public/design/spoon-*.webp`）。写真の無い「すべて」「その他」は線画
+- `src/app/mapOutline.json`：調味料MAPの海岸線（Natural Earth、パブリックドメイン）
+
+PDF内のびんの写真と題名横の銀のさじは、素材サイトの透かしが入った見本なので使わない。
 
 ### 多言語対応
 7言語分の型・翻訳キーを持つ：`ja` / `en` / `zh` / `ko` / `fr` / `es` / `vi`
 ただし現在は `App.tsx` の `LANGUAGE_OPTIONS` で **`ja` と `en` のみ有効**（他は `enabled: false`）。
 文字列は `src/app/i18n/translations.ts` の `t(language, key)` を通す。
-その端末で初めて開いたときだけ言語選択画面（`LanguageChooser.tsx`）を出し、選んだ言語を localStorage（`language` と `languageConfirmed`）に保存する。以後はヘッダー右上の「LANGUAGE」ボタンから変更できる。
+その端末で初めて開いたときだけ言語選択画面（`LanguageChooser.tsx`）を出し、選んだ言語を localStorage（`language` と `languageConfirmed`）に保存する。以後はヘッダー右上の「JP | EN」で切り替える。
 
 ### ナビゲーション構造
 - **スマホ（SP）**: 下部固定タブバー（ホーム・トレンド・投稿する・AIチャット・マイページ）。投稿は真ん中の大きな丸いボタン。検索はホーム上部の検索欄から
-- **PC（sm:）**: ハンバーガーボタン → ドロップダウンメニュー（ホーム・調味料一覧・トレンド・AIチャット・組み合わせ・お問い合わせ・利用規約・プライバシーポリシー など）
+- **三本線のメニュー（スマホ・PC共通、ヘッダー右）**: ホーム・調味料一覧・ランキング・トレンド・組み合わせ・AIチャット・お問い合わせ・利用規約・プライバシーポリシー
+- **PC（sm:）**: ヘッダーに「ログイン ｜ 投稿」（ログイン中はマイページ・ログアウト）
 - 管理者（`isAdmin`）ログイン時はヘッダーに管理パネルボタンが出る
-- ランキングへのショートカット：SP検索バー横にトロフィーボタンを配置
 
 ### ホームの「最新の調味料」
 いちばん新しい投稿があった調味料から順に12件（以前あった好みのカテゴリ優先の並べ替えは廃止）。投稿は画面に戻ったときと2分ごとに読み込み直す。

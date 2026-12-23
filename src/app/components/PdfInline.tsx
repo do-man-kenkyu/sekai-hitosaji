@@ -92,13 +92,13 @@ export function PdfInline({ url, language }: Props) {
   // 通常時はボタンを置かない方針なので、ここが唯一の逃げ道になる。
   if (status === 'error') {
     return (
-      <p className="mt-2 text-sm text-[#a07850]">
+      <p className="mt-2 text-sm text-[#666666]">
         {t(language, 'pdfLoadError')}{' '}
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#c17f3a] hover:text-[#7c4a1e] underline"
+          className="text-[#000000] hover:text-[#1a1a1a] underline"
         >
           {t(language, 'openPdf')}
         </a>
@@ -113,25 +113,25 @@ export function PdfInline({ url, language }: Props) {
           key={index}
           src={src}
           alt={`${index + 1}`}
-          className="w-full rounded-lg border border-[#e2d5c0] mb-2 bg-white"
+          className="w-full rounded-lg border border-[#cccccc] mb-2 bg-white"
         />
       ))}
 
       {status === 'loading' && (
-        <div className="flex items-center justify-center gap-2 py-4 text-xs text-[#a07850]">
+        <div className="flex items-center justify-center gap-2 py-4 text-xs text-[#666666]">
           <Loader2 size={14} className="animate-spin" />
           {t(language, 'pdfLoading')}
         </div>
       )}
 
       {status === 'ready' && totalPages > MAX_PAGES && (
-        <p className="text-sm text-[#a07850] text-center py-2">
+        <p className="text-sm text-[#666666] text-center py-2">
           {t(language, 'pdfMorePages', { n: totalPages - MAX_PAGES })}{' '}
           <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#c17f3a] hover:text-[#7c4a1e] underline"
+            className="text-[#000000] hover:text-[#1a1a1a] underline"
           >
             {t(language, 'openPdf')}
           </a>

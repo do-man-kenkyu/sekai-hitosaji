@@ -69,11 +69,11 @@ export function TranslateModal({ text, title, onClose, currentLanguage }: Transl
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Globe size={24} className="text-[#c17f3a]" />
+            <Globe size={24} className="text-[#000000]" />
             <h2 className="text-xl font-semibold">
               {currentLanguage === 'ja' ? '翻訳' : 'Translate'}
             </h2>
@@ -98,7 +98,7 @@ export function TranslateModal({ text, title, onClose, currentLanguage }: Transl
             <select
               value={selectedLang}
               onChange={(e) => setSelectedLang(e.target.value as TranslationLanguage)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000000]"
             >
               {LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -111,7 +111,7 @@ export function TranslateModal({ text, title, onClose, currentLanguage }: Transl
           <button
             onClick={handleTranslate}
             disabled={isTranslating}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#7c4a1e] text-white rounded-lg hover:bg-[#3d1f00] transition-colors disabled:bg-gray-300"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1a1a1a] text-white rounded-lg hover:bg-[#000000] transition-colors disabled:bg-gray-300"
           >
             {isTranslating ? (
               <>
@@ -140,7 +140,7 @@ export function TranslateModal({ text, title, onClose, currentLanguage }: Transl
                   ({LANGUAGES.find(l => l.code === selectedLang)?.nativeName})
                 </span>
               </h3>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">{translatedText}</p>
               </div>
               <p className="text-xs text-gray-500 mt-2">
@@ -151,8 +151,8 @@ export function TranslateModal({ text, title, onClose, currentLanguage }: Transl
             </div>
           )}
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <p className="text-sm text-blue-800">
+          <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+            <p className="text-sm text-neutral-900">
               {currentLanguage === 'ja' ? (
                 <>
                   <strong>ヒント：</strong> この翻訳機能はGoogle翻訳を使用しています。正確な翻訳のために、元のテキストは明確で簡潔であることが推奨されます。

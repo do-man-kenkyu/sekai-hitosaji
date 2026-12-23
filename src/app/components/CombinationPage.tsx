@@ -83,9 +83,9 @@ function getSuggestionsFor(a: string): { partner: string; result: CombinationRes
 }
 
 const difficultyStyle: Record<string, string> = {
-  '簡単': 'bg-[#eef5e8] text-[#5a8040] border border-[#b8d8a0]',
-  '普通': 'bg-[#fdf5ea] text-[#8a6020] border border-[#e8c98a]',
-  '少し手間': 'bg-[#f8ede8] text-[#8a4020] border border-[#e8b898]',
+  '簡単': 'bg-white text-black border border-black',
+  '普通': 'bg-[#eeeeee] text-black border border-black',
+  '少し手間': 'bg-black text-white border border-black',
 };
 
 export function CombinationPage({ onClose, language }: CombinationPageProps) {
@@ -114,20 +114,20 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-stretch sm:items-center justify-center z-50">
-      <div className="bg-[#faf7f2] w-full sm:max-w-lg sm:rounded-2xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[88vh] flex flex-col sm:rounded-t-2xl shadow-2xl border-t border-[#e2d5c0]">
+      <div className="bg-[#ffffff] w-full sm:max-w-lg sm:rounded-2xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[88vh] flex flex-col sm:rounded-t-2xl shadow-2xl border-t border-[#cccccc]">
 
         {/* Header */}
-        <div className="bg-[#3d1f00] px-4 py-3 flex items-center justify-between sm:rounded-t-2xl flex-shrink-0"
+        <div className="bg-[#000000] px-4 py-3 flex items-center justify-between sm:rounded-t-2xl flex-shrink-0"
              style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#c17f3a] rounded-full flex items-center justify-center shadow">
+            <div className="w-9 h-9 bg-[#000000] rounded-full flex items-center justify-center shadow">
               <Sparkles size={18} className="text-white" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-white">
                 {t(language, 'combinatorTitle')}
               </h2>
-              <p className="text-[10px] text-[#e8d5b0]">
+              <p className="text-[10px] text-[#dddddd]">
                 {t(language, 'combinatorSubtitle')}
               </p>
             </div>
@@ -141,22 +141,22 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
 
           {/* Selector card */}
-          <div className="bg-white rounded-2xl border border-[#e2d5c0] overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-[#e2d5c0] bg-[#faf7f2]">
-              <span className="text-[10px] font-bold text-[#7c4a1e] tracking-widest uppercase">
+          <div className="bg-white rounded-2xl border border-[#cccccc] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[#cccccc] bg-[#ffffff]">
+              <span className="text-[10px] font-bold text-[#1a1a1a] tracking-widest uppercase">
                 {t(language, 'selectCondiments')}
               </span>
             </div>
             <div className="p-4">
               <div className="flex items-center gap-3">
                 <div className="flex-1">
-                  <label className="block text-[10px] font-bold text-[#a07850] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-[10px] font-bold text-[#666666] mb-1.5 uppercase tracking-wide">
                     {t(language, 'condimentA')}
                   </label>
                   <select
                     value={condimentA}
                     onChange={e => { setCondimentA(e.target.value); setSearched(false); }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#e2d5c0] bg-[#faf7f2] text-[#3d1f00] text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#cccccc] bg-[#ffffff] text-[#000000] text-sm focus:outline-none focus:ring-2 focus:ring-[#000000]"
                   >
                     <option value="">{t(language, 'selectEllipsis')}</option>
                     {optionsA.map(o => <option key={o} value={o}>{o}</option>)}
@@ -164,19 +164,19 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
                 </div>
 
                 <div className="flex-shrink-0 mt-5">
-                  <div className="w-8 h-8 bg-[#c17f3a] rounded-full flex items-center justify-center shadow-sm">
+                  <div className="w-8 h-8 bg-[#000000] rounded-full flex items-center justify-center shadow-sm">
                     <Plus size={16} className="text-white" />
                   </div>
                 </div>
 
                 <div className="flex-1">
-                  <label className="block text-[10px] font-bold text-[#a07850] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-[10px] font-bold text-[#666666] mb-1.5 uppercase tracking-wide">
                     {t(language, 'condimentB')}
                   </label>
                   <select
                     value={condimentB}
                     onChange={e => { setCondimentB(e.target.value); setSearched(false); }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#e2d5c0] bg-[#faf7f2] text-[#3d1f00] text-sm focus:outline-none focus:ring-2 focus:ring-[#c17f3a]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#cccccc] bg-[#ffffff] text-[#000000] text-sm focus:outline-none focus:ring-2 focus:ring-[#000000]"
                   >
                     <option value="">{t(language, 'selectEllipsis')}</option>
                     {optionsB.map(o => <option key={o} value={o}>{o}</option>)}
@@ -187,7 +187,7 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
               <button
                 onClick={handleCombine}
                 disabled={!condimentA || !condimentB || condimentA === condimentB}
-                className="w-full mt-4 py-3 bg-[#7c4a1e] text-white rounded-xl font-medium hover:bg-[#3d1f00] transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="w-full mt-4 py-3 bg-[#1a1a1a] text-white rounded-xl font-medium hover:bg-[#000000] transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <Sparkles size={16} />
                 {t(language, 'combineAction')}
@@ -197,13 +197,13 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
 
           {/* Suggestions */}
           {suggestions.length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#e2d5c0] overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-[#e2d5c0] bg-[#faf7f2]">
-                <span className="text-[10px] font-bold text-[#7c4a1e] tracking-widest uppercase">
-                  💡 {t(language, 'suggestedCombos', { name: condimentA || condimentB })}
+            <div className="bg-white rounded-2xl border border-[#cccccc] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#cccccc] bg-[#ffffff]">
+                <span className="text-[10px] font-bold text-[#1a1a1a] tracking-widest uppercase">
+                  {t(language, 'suggestedCombos', { name: condimentA || condimentB })}
                 </span>
               </div>
-              <div className="divide-y divide-[#f0e8de]">
+              <div className="divide-y divide-[#e5e5e5]">
                 {suggestions.map((s, i) => (
                   <button
                     key={i}
@@ -213,15 +213,15 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
                       else setCondimentA(partner);
                       setSearched(true);
                     }}
-                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#fdf5ea] transition-colors text-left"
+                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#f7f7f7] transition-colors text-left"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[#c17f3a] font-bold flex-shrink-0">+</span>
-                      <span className="text-sm font-medium text-[#3d1f00] flex-shrink-0">{s.partner}</span>
-                      <span className="text-[#e2d5c0] flex-shrink-0">→</span>
-                      <span className="text-sm text-[#7c4a1e] truncate">{s.result.name}</span>
+                      <span className="text-[#000000] font-bold flex-shrink-0">+</span>
+                      <span className="text-sm font-medium text-[#000000] flex-shrink-0">{s.partner}</span>
+                      <span className="text-[#cccccc] flex-shrink-0">→</span>
+                      <span className="text-sm text-[#1a1a1a] truncate">{s.result.name}</span>
                     </div>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ml-2 ${difficultyStyle[s.result.difficulty]}`}>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-none flex-shrink-0 ml-2 ${difficultyStyle[s.result.difficulty]}`}>
                       {s.result.difficulty}
                     </span>
                   </button>
@@ -232,37 +232,37 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
 
           {/* Result */}
           {searched && result && (
-            <div className="bg-white rounded-2xl border-2 border-[#c17f3a] overflow-hidden">
-              <div className="bg-[#fdf5ea] px-4 py-3 border-b border-[#e8d5b0]">
+            <div className="bg-white rounded-2xl border-2 border-[#000000] overflow-hidden">
+              <div className="bg-[#f7f7f7] px-4 py-3 border-b border-[#dddddd]">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <ChefHat size={16} className="text-[#c17f3a]" />
-                    <span className="text-xs text-[#a07850]">{condimentA} × {condimentB}</span>
+                    <ChefHat size={16} className="text-[#000000]" />
+                    <span className="text-xs text-[#666666]">{condimentA} × {condimentB}</span>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${difficultyStyle[result.difficulty]}`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-none ${difficultyStyle[result.difficulty]}`}>
                     {result.difficulty}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-[#3d1f00]">{result.name}</h3>
+                <h3 className="text-xl font-bold text-[#000000]">{result.name}</h3>
               </div>
               <div className="p-4 space-y-4">
-                <p className="text-sm text-[#5c3d20] leading-relaxed">{result.description}</p>
+                <p className="text-sm text-[#333333] leading-relaxed">{result.description}</p>
                 <div>
-                  <p className="text-[10px] font-bold text-[#7c4a1e] uppercase tracking-wide mb-2">
+                  <p className="text-[10px] font-bold text-[#1a1a1a] uppercase tracking-wide mb-2">
                     {t(language, 'greatFor')}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {result.uses.map((use, i) => (
-                      <span key={i} className="px-2.5 py-1 bg-[#fdf5ea] border border-[#e8d5b0] text-[#7c4a1e] text-xs rounded-lg font-medium">
+                      <span key={i} className="px-2.5 py-1 bg-[#f7f7f7] border border-[#dddddd] text-[#1a1a1a] text-xs rounded-lg font-medium">
                         {use}
                       </span>
                     ))}
                   </div>
                 </div>
                 {result.tips && (
-                  <div className="bg-[#fdf5ea] border border-[#e8d5b0] rounded-xl p-3">
-                    <p className="text-[10px] font-bold text-[#c17f3a] mb-1">💡 {t(language, 'tips')}</p>
-                    <p className="text-xs text-[#5c3d20]">{result.tips}</p>
+                  <div className="bg-[#f7f7f7] border border-[#dddddd] rounded-xl p-3">
+                    <p className="text-[10px] font-bold text-[#000000] mb-1">{t(language, 'tips')}</p>
+                    <p className="text-xs text-[#333333]">{result.tips}</p>
                   </div>
                 )}
               </div>
@@ -271,12 +271,12 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
 
           {/* No result */}
           {searched && !result && (
-            <div className="bg-white rounded-2xl border border-[#e2d5c0] p-6 text-center">
-              <p className="text-4xl mb-3">🤔</p>
-              <p className="font-bold text-[#3d1f00] mb-1">
+            <div className="bg-white rounded-2xl border border-[#cccccc] p-6 text-center">
+              
+              <p className="font-bold text-[#000000] mb-1">
                 {t(language, 'comboNotFound')}
               </p>
-              <p className="text-sm text-[#a07850]">
+              <p className="text-sm text-[#666666]">
                 {t(language, 'comboTryAnyway')}
               </p>
             </div>
@@ -284,25 +284,25 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
 
           {/* All combinations list */}
           {!searched && (
-            <div className="bg-white rounded-2xl border border-[#e2d5c0] overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-[#e2d5c0] bg-[#faf7f2]">
-                <span className="text-[10px] font-bold text-[#7c4a1e] tracking-widest uppercase">
-                  📖 {t(language, 'registeredCombos')}
+            <div className="bg-white rounded-2xl border border-[#cccccc] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#cccccc] bg-[#ffffff]">
+                <span className="text-[10px] font-bold text-[#1a1a1a] tracking-widest uppercase">
+                  {t(language, 'registeredCombos')}
                 </span>
               </div>
-              <div className="divide-y divide-[#f0e8de]">
+              <div className="divide-y divide-[#e5e5e5]">
                 {COMBINATIONS.map((c, i) => (
                   <button
                     key={i}
                     onClick={() => { setCondimentA(c.keys[0][0]); setCondimentB(c.keys[0][1]); setSearched(true); }}
-                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#fdf5ea] transition-colors text-left"
+                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#f7f7f7] transition-colors text-left"
                   >
                     <div className="min-w-0">
-                      <span className="text-xs text-[#a07850]">{c.keys[0].join(' × ')}</span>
-                      <span className="mx-2 text-[#e2d5c0]">→</span>
-                      <span className="text-sm font-medium text-[#3d1f00]">{c.result.name}</span>
+                      <span className="text-xs text-[#666666]">{c.keys[0].join(' × ')}</span>
+                      <span className="mx-2 text-[#cccccc]">→</span>
+                      <span className="text-sm font-medium text-[#000000]">{c.result.name}</span>
                     </div>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ml-2 ${difficultyStyle[c.result.difficulty]}`}>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-none flex-shrink-0 ml-2 ${difficultyStyle[c.result.difficulty]}`}>
                       {c.result.difficulty}
                     </span>
                   </button>
@@ -314,10 +314,10 @@ export function CombinationPage({ onClose, language }: CombinationPageProps) {
 
         {/* Reset */}
         {searched && (
-          <div className="flex-shrink-0 px-4 py-3 border-t border-[#e2d5c0] bg-[#faf7f2]">
+          <div className="flex-shrink-0 px-4 py-3 border-t border-[#cccccc] bg-[#ffffff]">
             <button
               onClick={handleReset}
-              className="w-full flex items-center justify-center gap-2 py-2.5 bg-white border border-[#e2d5c0] text-[#7c4a1e] rounded-xl hover:bg-[#fdf5ea] transition-colors text-sm font-medium"
+              className="w-full flex items-center justify-center gap-2 py-2.5 bg-white border border-[#cccccc] text-[#1a1a1a] rounded-xl hover:bg-[#f7f7f7] transition-colors text-sm font-medium"
             >
               <RefreshCw size={15} />
               {t(language, 'tryAnother')}

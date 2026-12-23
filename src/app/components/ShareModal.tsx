@@ -24,11 +24,11 @@ export function ShareModal({ condimentName, language, onClose }: ShareModalProps
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
-      <div className="bg-[#faf7f2] rounded-2xl max-w-sm w-full shadow-2xl border border-[#e2d5c0] overflow-hidden">
+      <div className="bg-[#ffffff] rounded-2xl max-w-sm w-full shadow-2xl border border-[#cccccc] overflow-hidden">
         {/* Header */}
-        <div className="bg-[#3d1f00] px-5 py-4 flex items-center justify-between">
+        <div className="bg-[#000000] px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#c17f3a] rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 bg-[#000000] rounded-full flex items-center justify-center">
               <Check size={18} className="text-white" />
             </div>
             <h2 className="text-sm font-bold text-white">
@@ -42,10 +42,10 @@ export function ShareModal({ condimentName, language, onClose }: ShareModalProps
 
         {/* Body */}
         <div className="p-5">
-          <p className="text-sm text-[#5c3d20] mb-1 font-medium">
+          <p className="text-sm text-[#333333] mb-1 font-medium">
             「{condimentName}」
           </p>
-          <p className="text-sm text-[#7c4a1e] mb-5">
+          <p className="text-sm text-[#1a1a1a] mb-5">
             {t(language, 'shareSnsPrompt')}
           </p>
 
@@ -80,7 +80,7 @@ export function ShareModal({ condimentName, language, onClose }: ShareModalProps
 
           <button
             onClick={onClose}
-            className="w-full mt-4 px-4 py-2.5 text-[#a07850] hover:text-[#3d1f00] text-sm border border-[#e2d5c0] rounded-xl hover:bg-[#f5ede0] transition-colors"
+            className="w-full mt-4 px-4 py-2.5 text-[#666666] hover:text-[#000000] text-sm border border-[#cccccc] rounded-xl hover:bg-[#f2f2f2] transition-colors"
           >
             {t(language, 'closeWithoutSharing')}
           </button>

@@ -1,4 +1,5 @@
-import { X, Star, MapPin, Repeat } from 'lucide-react';
+import { X, MapPin, Repeat } from 'lucide-react';
+import { Asterisk as Star } from './Asterisk';
 import { Condiment } from '../types';
 import { TasteRadarChart } from './TasteRadarChart';
 import { Language, t, CATEGORY_KEYS, PURCHASE_LOCATION_KEYS } from '../i18n/translations';
@@ -26,7 +27,7 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
     .slice(0, 3);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between z-10">
           <div>
@@ -40,16 +41,16 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
 
         <div className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-blue-900 mb-1">{t(language, 'postsCount')}</h3>
-              <p className="text-3xl font-bold text-blue-600">{posts.length}</p>
+            <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+              <h3 className="text-sm font-medium text-neutral-900 mb-1">{t(language, 'postsCount')}</h3>
+              <p className="text-3xl font-bold text-neutral-700">{posts.length}</p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-green-900 mb-1">{t(language, 'avgRepeatRating')}</h3>
-              <p className="text-3xl font-bold text-green-600">{avgRepeatRating}</p>
+            <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+              <h3 className="text-sm font-medium text-neutral-700 mb-1">{t(language, 'avgRepeatRating')}</h3>
+              <p className="text-3xl font-bold text-neutral-700">{avgRepeatRating}</p>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-purple-900 mb-2">{t(language, 'topCategories')}</h3>
+            <div className="bg-neutral-100 border border-neutral-300 rounded-lg p-4">
+              <h3 className="text-sm font-medium text-neutral-900 mb-2">{t(language, 'topCategories')}</h3>
               <div className="space-y-1 text-sm">
                 {topCategories.map(([category, count]) => (
                   <div key={category} className="flex justify-between">
@@ -74,19 +75,19 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
                     <img
                       src={post.imageUrl}
                       alt={post.name}
-                      className="w-32 h-32 object-cover rounded"
+                      className="w-32 h-32 object-cover rounded-none"
                     />
                   )}
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-2">
                       <div>
                         <h4 className="font-semibold text-lg">{post.name}</h4>
-                        <span className="inline-block px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full mt-1">
+                        <span className="inline-block px-2 py-0.5 bg-neutral-100 text-neutral-900 text-xs rounded-none mt-1">
                           {t(language, CATEGORY_KEYS[post.category])}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Repeat size={16} className="text-blue-500" />
+                        <Repeat size={16} className="text-neutral-900" />
                         <span className="font-medium">{post.repeatRating}/5</span>
                       </div>
                     </div>
@@ -94,15 +95,15 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
                     <p className="text-sm text-gray-700 mb-2 line-clamp-2">{post.description}</p>
 
                     <div className="flex flex-wrap gap-2 text-xs mb-2">
-                      <span className="flex items-center gap-1 px-2 py-1 bg-gray-100 rounded">
+                      <span className="flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-none">
                         <MapPin size={12} />
                         {t(language, PURCHASE_LOCATION_KEYS[post.purchaseLocation])}
                       </span>
-                      <span className="px-2 py-1 bg-gray-100 rounded">
+                      <span className="px-2 py-1 bg-gray-100 rounded-none">
                         {t(language, 'origin')}: {post.origin}
                       </span>
                       {post.recommendedDishes.slice(0, 2).map((dish, index) => (
-                        <span key={index} className="px-2 py-1 bg-green-100 text-green-800 rounded">
+                        <span key={index} className="px-2 py-1 bg-neutral-100 text-neutral-700 rounded-none">
                           {dish}
                         </span>
                       ))}
@@ -122,7 +123,7 @@ export function UserPosts({ nickname, posts, onClose, onViewCondiment, language 
                     <img
                       src={post.dishImageUrl}
                       alt="料理"
-                      className="w-24 h-24 object-cover rounded"
+                      className="w-24 h-24 object-cover rounded-none"
                     />
                   )}
                 </div>
